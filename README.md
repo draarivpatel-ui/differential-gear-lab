@@ -74,18 +74,25 @@ the result under `print_orientation` in `cad/dimensions.json`:
 | `carrier_frame_ring_drive_48t.stl` | 6864.9 | 0 |
 | `right_output_sun_20t.stl` | 1163.2 | 0 |
 | `left_output_sun_20t.stl` | 1084.6 | 0 |
-| `planet_pinion_pair1_lower_16t.stl` and `planet_pinion_pair2_lower_16t.stl` | 711.9 | 275.0 |
-| `planet_pinion_pair1_upper_16t.stl` and `planet_pinion_pair2_upper_16t.stl` | 494.5 | 460.7 |
+| `planet_pinion_pair1_lower_16t.stl` and `planet_pinion_pair2_lower_16t.stl` | 711.9 | 217.4 |
+| `planet_pinion_pair1_upper_16t.stl` and `planet_pinion_pair2_upper_16t.stl` | 494.5 | 434.9 |
 
 Every file except the pinions is free of overhang beyond `45 deg` as shipped.
-Each lower pinion has `275.0 mm2` and each upper pinion `460.7 mm2` of flat
-underside beneath its raised gear. Turning the part cannot remove it, because
-a gear wider than the neck sits at each end of the pinion.
+Each lower pinion has `217.4 mm2` and each upper pinion `434.9 mm2` of flat
+underside beneath a raised gear section: one shoulder under the bridge gear on
+every pinion, plus one under the active gear on the upper pinion, whose active
+gear sits at the top. These are the true face areas. The generator
+triangulates each shoulder so that no triangle folds back over its neighbour,
+and the suite checks that on the stored coordinates. Turning a pinion cannot
+remove the overhang, because its bridge gear is flanked by narrower neck
+sections, so one face of the bridge gear is always an unsupported shoulder.
 
 Each file is one closed shell. The generator and the test suite pair edges on
 the `float32` coordinates stored in the binary file, with no rounding or vertex
 welding, and count `0` boundary edges, `0` non-manifold edges, and `0`
-inconsistently oriented edges.
+inconsistently oriented edges. They also check that no horizontal level has
+flat faces pointing both up and down, which is how a folded triangle would
+show, and that every file rests on more than `50 mm2` of bed contact.
 
 ## Mechanism architecture
 
@@ -182,7 +189,7 @@ The deterministic suite verifies:
 - rational residuals for all three canonical modes;
 - 360-pose zero-collision and clearance audit;
 - positive-control collision sensitivity;
-- binary STL length, triangle count, unit normals, non-degenerate area, manifold edge pairing, positive signed volume, z-bed placement, and 180 mm bed fit;
+- binary STL length, triangle count, unit normals, non-degenerate area, manifold edge pairing, positive signed volume, z-bed placement, 180 mm bed fit, and no folded flat faces;
 - manifest hashes and file metrics;
 - self-contained offline HTML requirements;
 - dependency-free OpenSCAD reference structure;

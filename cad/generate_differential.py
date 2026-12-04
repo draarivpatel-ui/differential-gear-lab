@@ -14,6 +14,7 @@ are data in dimensions.json, not implicit transformations in the STL files.
 """
 
 import argparse
+import bisect
 import hashlib
 import json
 import math
@@ -644,13 +645,96 @@ def loop_min_max_radius(loop):
     return min(radii), max(radii)
 
 
+def polar_angle(point):
+    return math.atan2(point[1], point[0])
+
+
+def loops_share_angles(inner_loop, outer_loop, tolerance=1.0e-9):
+    """True when two loops sample the same polar angles, vertex by vertex."""
+    if len(inner_loop) != len(outer_loop):
+        return False
+    for inner, outer in zip(inner_loop, outer_loop):
+        if abs(angular_difference(polar_angle(inner), polar_angle(outer))) > tolerance:
+            return False
+    return True
+
+
+def annulus_triangles(inner_loop, outer_loop):
+    """Triangles that fill the planar ring between two concentric CCW loops.
+
+    The inner loop must be convex and the outer loop star-shaped about the
+    origin, with every inner vertex strictly inside the outer loop.  The two
+    loops may sample different angles.  Each inner vertex is joined to the
+    last outer vertex at or behind its polar angle.  That spoke stays inside
+    the ring, because the inner vertex then lies in the triangle spanned by
+    the origin and the two ends of that outer edge.  The spokes split the ring
+    into simple polygons, and each one is triangulated by ear clipping.
+    Nothing is paired by list index, so a gear outline rotated relative to the
+    loop under it cannot fold a triangle back over its neighbour.
+    """
+    inner_count = len(inner_loop)
+    outer_count = len(outer_loop)
+    if inner_count < 3 or outer_count < 3:
+        raise ValueError('a ring needs at least three vertices on each loop')
+    outer_order = sorted(range(outer_count), key=lambda index: polar_angle(outer_loop[index]))
+    sorted_angles = [polar_angle(outer_loop[index]) for index in outer_order]
+    # Three turns keep "the last vertex at or behind this angle" defined
+    # across the +/-180 degree branch cut of atan2.
+    angles = [angle - TAU for angle in sorted_angles] + sorted_angles + [angle + TAU for angle in sorted_angles]
+    triangles = []
+    for index in range(inner_count):
+        low = polar_angle(inner_loop[index])
+        following = (index + 1) % inner_count
+        high = polar_angle(inner_loop[following])
+        if high <= low:
+            high += TAU
+        position = bisect.bisect_right(angles, low + 1.0e-15) - 1
+        chain = []
+        while position < len(angles) and angles[position] <= high + 1.0e-15 and len(chain) < outer_count:
+            chain.append(outer_loop[outer_order[position % outer_count]])
+            position += 1
+        if not chain:
+            raise AssertionError('a ring sector has no outer vertex')
+        # The ring is outside the inner loop and inside the outer one, so the
+        # sector walks the inner loop backwards and the outer loop forwards.
+        sector = [inner_loop[following], inner_loop[index]] + chain
+        triangles.extend(triangulate_simple_polygon(sector))
+    return triangles
+
+
+def add_shoulder_strip(triangles, inner_loop, outer_loop, z, normal_up):
+    """Add the horizontal ring between two loops as one non-overlapping surface.
+
+    Loops that share their angular samples keep the vertex-paired strip.  Any
+    other pair, such as a rotated gear outline over a circular neck, is split
+    by spokes and ear clipped.  Either way the triangles must cover exactly
+    the area between the two loops, which fails for a folded or gapped strip.
+    """
+    if loops_share_angles(inner_loop, outer_loop):
+        planar = []
+        for index in range(len(inner_loop)):
+            following = (index + 1) % len(inner_loop)
+            planar.append((inner_loop[index], outer_loop[index], outer_loop[following]))
+            planar.append((inner_loop[index], outer_loop[following], inner_loop[following]))
+    else:
+        planar = annulus_triangles(inner_loop, outer_loop)
+    covered = sum(abs(orient_triangle2(*triangle)) for triangle in planar) / 2.0
+    expected = abs(signed_area2(outer_loop)) - abs(signed_area2(inner_loop))
+    if abs(covered - expected) > 1.0e-9 * max(expected, 1.0):
+        raise AssertionError(
+            'a shoulder strip covers %.12g mm2 but the area between its loops is %.12g mm2' % (covered, expected)
+        )
+    add_triangulated_horizontal_surface(triangles, planar, z, normal_up)
+
+
 def stepped_annular_mesh(sections, bore_radius_mm, angles):
-    """Closed bore-through stepped solid with angularly matched section loops.
+    """Closed bore-through stepped solid with concentric section loops.
 
     sections is a bottom-to-top list of (z_bottom, z_top, outer_loop).  At each
     transition one section must strictly contain the other radially, which is
-    true for the gear/neck sections used here.  The horizontal shoulder strip
-    is generated rather than hidden, so the result is one continuous manifold.
+    true for the gear/neck sections used here.  A section loop may be rotated
+    relative to its neighbours.  The horizontal shoulder strip is generated
+    rather than hidden, so the result is one continuous manifold.
     """
     if len(sections) < 2:
         raise ValueError('stepped mesh requires at least two sections')
@@ -675,10 +759,10 @@ def stepped_annular_mesh(sections, bore_radius_mm, angles):
         next_min, next_max = loop_min_max_radius(next_loop)
         if current_min > next_max + EPS:
             # Large gear below, smaller neck above: exposed top shoulder.
-            add_annular_strip(triangles, next_loop, loop, z_top, normal_up=True)
+            add_shoulder_strip(triangles, next_loop, loop, z_top, normal_up=True)
         elif next_min > current_max + EPS:
             # Smaller neck below, large gear above: exposed underside shoulder.
-            add_annular_strip(triangles, loop, next_loop, z_top, normal_up=False)
+            add_shoulder_strip(triangles, loop, next_loop, z_top, normal_up=False)
         else:
             raise ValueError('stepped sections are not radially nested')
 
@@ -849,7 +933,31 @@ def print_orientation_report(triangles, overhang_limit_deg=45.0):
         'overhang_beyond_45_deg_mm2': overhang,
         'overhang_beyond_45_deg_is_flat_shoulders_only': flat_overhang_only,
         'steepest_overhang_deg': math.degrees(steepest),
+        'overlapping_flat_area_mm2': folded_flat_area(triangles),
     }
+
+
+def folded_flat_area(triangles, z_tolerance=1.0e-9):
+    """Flat area at levels where horizontal faces point both up and down.
+
+    Each horizontal level of these stepped parts is a single shoulder, so it
+    faces one way.  A triangle folded back over its neighbour adds wrong-way
+    area at that level, so the smaller of the two directions is the area the
+    surface overlaps itself by.  Measured on the stored float32 coordinates;
+    the bed face is excluded.
+    """
+    levels = {}
+    for a, b, c in binary_stl_quantized_triangles(triangles):
+        if abs(a[2] - b[2]) > z_tolerance or abs(b[2] - c[2]) > z_tolerance:
+            continue
+        if abs(a[2]) <= z_tolerance:
+            continue
+        normal = normal_for(a, b, c)
+        if abs(normal[2]) < 0.999999:
+            continue
+        level = levels.setdefault(a[2], [0.0, 0.0])
+        level[0 if normal[2] < 0.0 else 1] += triangle_area3(a, b, c)
+    return sum(min(down, up) for down, up in levels.values())
 
 
 # ---------------------------------------------------------------------------
@@ -1629,6 +1737,9 @@ def generate(output_dir=ROOT, config=None, poses=360):
         elif orientation['overhang_beyond_45_deg_mm2'] != 0.0:
             raise AssertionError('%s has %.12g mm^2 of overhang beyond 45 deg' % (
                 key, orientation['overhang_beyond_45_deg_mm2']))
+        if orientation['overlapping_flat_area_mm2'] != 0.0:
+            raise AssertionError('%s has %.12g mm^2 of flat surface folded back on itself' % (
+                key, orientation['overlapping_flat_area_mm2']))
         file_name = part_file_name(key, config)
         path = stl_dir / file_name
         write_binary_stl(path, triangles, 'SpurDiffLab ' + key)
