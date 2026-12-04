@@ -56,6 +56,13 @@ The default kit is explicit about quantity: the two sun files are distinct becau
 
 Default maximum footprints are below the 180 × 180 mm bed limit. The largest moving part is the 100 mm diameter carrier; the display cradle is 150 mm diameter.
 
+## Print orientation and support expectations
+
+No physical print has been made, so this section is geometric preparation rather than slicer verification.
+
+- Both output sun STLs are exported gear-side-down. The broad gear annulus is the bed-contact surface and the hollow shaft or hub rises above it. In this shipped orientation neither sun has a downward-facing horizontal surface above z = 0, so the sun bodies are designed to print without support. The STL orientation is a print orientation, not the assembled pose; `dimensions.json` keeps the active gear z tiers as carrier-local assembly metadata.
+- The stepped planet pinions remain upright in their assembly-axis orientation. Their raised gear sections still have horizontal underside shoulders. For a first physical print, enable supports for those shoulders or deliberately validate a bridging-oriented slicer setup. That is untested starting guidance, not a measured print result.
+
 ## Mechanism architecture
 
 A conventional open differential is often built with bevel gears. This kit uses a planar spur-gear analogue:

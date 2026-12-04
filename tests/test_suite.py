@@ -152,6 +152,42 @@ def mesh_metrics(mesh):
     }
 
 
+def geometric_normal(vertices):
+    a, b, c = vertices
+    ux, uy, uz = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    vx, vy, vz = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
+    cx = uy * vz - uz * vy
+    cy = uz * vx - ux * vz
+    cz = ux * vy - uy * vx
+    length = math.sqrt(cx * cx + cy * cy + cz * cz)
+    if length == 0.0:
+        return (0.0, 0.0, 0.0)
+    return (cx / length, cy / length, cz / length)
+
+
+def horizontal_downward_surface_areas(mesh, z_tolerance=1.0e-6):
+    """Measure downward-facing horizontal area split by bed contact."""
+    bed_contact = 0.0
+    unsupported = 0.0
+    for triangle in mesh['triangles']:
+        nx, ny, nz = geometric_normal(triangle['vertices'])
+        if nz > -0.999999 or abs(nx) > 1.0e-6 or abs(ny) > 1.0e-6:
+            continue
+        z_values = [vertex[2] for vertex in triangle['vertices']]
+        if max(z_values) - min(z_values) > z_tolerance:
+            continue
+        z_level = sum(z_values) / 3.0
+        area = triangle_area(triangle['vertices'])
+        if abs(z_level) <= z_tolerance:
+            bed_contact += area
+        elif z_level > z_tolerance:
+            unsupported += area
+    return {
+        'bed_contact_mm2': bed_contact,
+        'unsupported_horizontal_mm2': unsupported,
+    }
+
+
 def self_intersection_count(points):
     count = 0
     examples = []
@@ -427,6 +463,25 @@ class BinaryStlTests(unittest.TestCase):
         self.assertEqual(0, audit['rigid_body_collision_count'])
         self.assertGreaterEqual(audit['minimum_fdm_clearance_mm'], 0.35)
         self.assertEqual('omega_carrier = 0.5 * (omega_left + omega_right)', self.manifest['kinematics']['identity'])
+
+    def test_sun_gears_print_gear_side_down_without_horizontal_overhangs(self):
+        files_by_part = {
+            'left_sun': 'left_output_sun_20t.stl',
+            'right_sun': 'right_output_sun_20t.stl',
+        }
+        for part_key, file_name in files_by_part.items():
+            with self.subTest(part=part_key):
+                mesh = read_binary_stl(STL_DIR / file_name)
+                metrics = mesh_metrics(mesh)
+                areas = horizontal_downward_surface_areas(mesh)
+                self.assertEqual(0.0, metrics['min_z'])
+                self.assertEqual(0.0, areas['unsupported_horizontal_mm2'])
+                self.assertGreater(areas['bed_contact_mm2'], 100.0)
+                metadata = self.manifest['parts'][part_key]['metadata']
+                self.assertFalse(metadata['support_required'])
+                self.assertEqual(0.0, metadata['unsupported_horizontal_overhang_area_mm2'])
+                self.assertAlmostEqual(metadata['bed_contact_area_mm2'], areas['bed_contact_mm2'], delta=1.0e-6)
+                self.assertIn('gear-side-down', metadata['print_orientation'])
 
     def test_regeneration_is_byte_for_byte_deterministic(self):
         with tempfile.TemporaryDirectory(prefix='spurdifflab-regen-') as temporary:

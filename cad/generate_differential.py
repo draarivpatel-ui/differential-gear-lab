@@ -743,6 +743,45 @@ def mesh_bounds(triangles):
     }
 
 
+def triangle_area3(a, b, c):
+    normal = cross3(subtract3(b, a), subtract3(c, a))
+    return 0.5 * math.sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2])
+
+
+def downward_horizontal_surface_areas(triangles, z_tolerance=1.0e-9):
+    """Measure downward horizontal area split into bed contact and overhang."""
+    bed_contact = 0.0
+    unsupported = 0.0
+    for a, b, c in triangles:
+        normal = normal_for(a, b, c)
+        if normal[2] > -0.999999 or abs(normal[0]) > 1.0e-6 or abs(normal[1]) > 1.0e-6:
+            continue
+        z_values = (a[2], b[2], c[2])
+        if max(z_values) - min(z_values) > z_tolerance:
+            continue
+        z_level = sum(z_values) / 3.0
+        area = triangle_area3(a, b, c)
+        if abs(z_level) <= z_tolerance:
+            bed_contact += area
+        elif z_level > z_tolerance:
+            unsupported += area
+    return {
+        'bed_contact_mm2': bed_contact,
+        'unsupported_horizontal_mm2': unsupported,
+    }
+
+
+def binary_stl_float(value):
+    return struct.unpack('<f', struct.pack('<f', value))[0]
+
+
+def binary_stl_quantized_triangles(triangles):
+    return [
+        tuple(tuple(binary_stl_float(component) for component in vertex) for vertex in triangle)
+        for triangle in triangles
+    ]
+
+
 def quantized_vertex(point):
     return (round(point[0], 9), round(point[1], 9), round(point[2], 9))
 
@@ -823,32 +862,42 @@ def mesh_reference_phases(config):
 def build_sun_mesh(config, side):
     """Build one coaxial output sun with its integral printed shaft/hub.
 
-    Print z coordinates match the carrier-local assembly z coordinates.  The
-    lower sun has a hollow hub extending down through the carrier bore.  The
-    upper sun has a narrower hollow shaft passing through that lower hub and
-    around the fixed cradle spindle.  This makes the coaxial independence of
-    the two outputs explicit without metal shafts, fasteners, or spacers.
+    The print orientation is gear-side-down rather than assembly-side-down.
+    The broad gear annulus therefore contacts the bed, and the hollow hub or
+    shaft grows upward from the gear.  In the assembly the lower sun has a
+    hollow hub extending down through the carrier bore, while the upper sun
+    has a narrower hollow shaft passing through that lower hub and around the
+    fixed cradle spindle.  Assembly z values remain metadata only; the STL is
+    a separate print orientation with z=0 at the bed.
     """
     outer, angles, dimensions = sun_outline(config)
     if side == 'left':
         bore_radius = LOWER_SUN_BORE_RADIUS_MM
         stem_outer = loop_radius_at_angles(LOWER_HUB_OUTER_RADIUS_MM, angles)
-        sections = [
-            (0.0, LOWER_SUN_BOTTOM_Z_MM, stem_outer),
-            (LOWER_SUN_BOTTOM_Z_MM, LOWER_SUN_TOP_Z_MM, outer),
-        ]
+        total_height = LOWER_SUN_TOP_Z_MM
         stem_name = 'hollow lower output hub'
     elif side == 'right':
         bore_radius = UPPER_SHAFT_BORE_RADIUS_MM
         stem_outer = loop_radius_at_angles(UPPER_SHAFT_OUTER_RADIUS_MM, angles)
-        sections = [
-            (0.0, UPPER_SUN_BOTTOM_Z_MM, stem_outer),
-            (UPPER_SUN_BOTTOM_Z_MM, UPPER_SUN_TOP_Z_MM, outer),
-        ]
+        total_height = UPPER_SUN_TOP_Z_MM
         stem_name = 'hollow upper output shaft'
     else:
         raise ValueError('sun side must be left or right')
+    sections = [
+        (0.0, SUN_GEAR_THICKNESS_MM, outer),
+        (SUN_GEAR_THICKNESS_MM, total_height, stem_outer),
+    ]
     triangles = stepped_annular_mesh(sections, bore_radius, angles)
+    ideal_orientation_areas = downward_horizontal_surface_areas(triangles)
+    orientation_areas = downward_horizontal_surface_areas(binary_stl_quantized_triangles(triangles))
+    if ideal_orientation_areas['unsupported_horizontal_mm2'] != 0.0:
+        raise AssertionError('%s sun has unsupported horizontal overhang area %.12g mm^2' % (
+            side, ideal_orientation_areas['unsupported_horizontal_mm2']))
+    if orientation_areas['unsupported_horizontal_mm2'] != 0.0:
+        raise AssertionError('%s sun exports unsupported horizontal overhang area %.12g mm^2' % (
+            side, orientation_areas['unsupported_horizontal_mm2']))
+    if orientation_areas['bed_contact_mm2'] <= 0.0:
+        raise AssertionError('%s sun has no bed-contact surface in print orientation' % side)
     return triangles, {
         'dimensions': dimensions,
         'gear_thickness_mm': SUN_GEAR_THICKNESS_MM,
@@ -860,6 +909,10 @@ def build_sun_mesh(config, side):
         'through_bore_nominal_diameter_mm': bore_radius * 2.0,
         'active_gear_z_bottom_mm': LOWER_SUN_BOTTOM_Z_MM if side == 'left' else UPPER_SUN_BOTTOM_Z_MM,
         'active_gear_z_top_mm': LOWER_SUN_TOP_Z_MM if side == 'left' else UPPER_SUN_TOP_Z_MM,
+        'print_orientation': 'gear-side-down with the broad gear annulus on the bed and the shaft or hub upward',
+        'support_required': False,
+        'bed_contact_area_mm2': orientation_areas['bed_contact_mm2'],
+        'unsupported_horizontal_overhang_area_mm2': orientation_areas['unsupported_horizontal_mm2'],
     }
 
 
@@ -1499,7 +1552,7 @@ def generate(output_dir=ROOT, config=None, poses=360):
     manifest = {
         'schema': 'spurdifflab.dimensions.v1',
         'units': 'mm',
-        'coordinate_note': 'STL files are print-oriented with z=0 at the bed; assembly z values are carrier-local metadata',
+        'coordinate_note': 'STL files are print-oriented with z=0 at the bed; both suns are gear-side-down and support-free, stepped pinions have shoulder overhangs documented in the README, and assembly z values are carrier-local metadata',
         'configuration': config,
         'kinematics': {
             'identity': 'omega_carrier = 0.5 * (omega_left + omega_right)',

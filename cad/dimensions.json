@@ -130,7 +130,7 @@
     "wrong_tier_neighbour_clearance_mm": 1.0,
     "wrong_tier_radial_clearance_mm": 1.0
   },
-  "coordinate_note": "STL files are print-oriented with z=0 at the bed; assembly z values are carrier-local metadata",
+  "coordinate_note": "STL files are print-oriented with z=0 at the bed; both suns are gear-side-down and support-free, stepped pinions have shoulder overhangs documented in the README, and assembly z values are carrier-local metadata",
   "kinematics": {
     "fixed_carrier_ratio_left_to_right": -1.0,
     "identity": "omega_carrier = 0.5 * (omega_left + omega_right)",
@@ -278,6 +278,7 @@
         "active_gear_z_bottom_mm": 5.0,
         "active_gear_z_top_mm": 11.0,
         "assembly_z_bottom_mm": 0.0,
+        "bed_contact_area_mm2": 1084.6132937759,
         "dimensions": {
           "base_radius_mm": 18.7938524157,
           "outline_points": 360,
@@ -293,13 +294,16 @@
         "gear_thickness_mm": 6.0,
         "output_side": "left",
         "print_height_mm": 11.0,
+        "print_orientation": "gear-side-down with the broad gear annulus on the bed and the shaft or hub upward",
         "stem": "hollow lower output hub",
         "stem_outer_radius_mm": 8.4,
+        "support_required": false,
         "through_bore_nominal_diameter_mm": 11.52,
-        "through_bore_nominal_radius_mm": 5.76
+        "through_bore_nominal_radius_mm": 5.76,
+        "unsupported_horizontal_overhang_area_mm2": 0.0
       },
-      "sha256": "88af3fe8d43a40f0aec5df22be468ecc7252e49621d3c5594e414d251564273b",
-      "signed_volume_mm3": 7094.6376058233,
+      "sha256": "01f18fd4d29d486cb42a4ecbdddba5f3c2d1c81a9e8cccbab2bc68ad1baf97e8",
+      "signed_volume_mm3": 7094.6376058232,
       "triangles": 4320
     },
     "planet_pair1_lower": {
@@ -503,6 +507,7 @@
         "active_gear_z_bottom_mm": 17.4,
         "active_gear_z_top_mm": 23.4,
         "assembly_z_bottom_mm": 0.0,
+        "bed_contact_area_mm2": 1163.1636441669,
         "dimensions": {
           "base_radius_mm": 18.7938524157,
           "outline_points": 360,
@@ -518,13 +523,16 @@
         "gear_thickness_mm": 6.0,
         "output_side": "right",
         "print_height_mm": 23.4,
+        "print_orientation": "gear-side-down with the broad gear annulus on the bed and the shaft or hub upward",
         "stem": "hollow upper output shaft",
         "stem_outer_radius_mm": 5.4,
+        "support_required": false,
         "through_bore_nominal_diameter_mm": 5.72,
-        "through_bore_nominal_radius_mm": 2.86
+        "through_bore_nominal_radius_mm": 2.86,
+        "unsupported_horizontal_overhang_area_mm2": 0.0
       },
-      "sha256": "9f1d400ecba422ec380eb200b09707a0ad747c07cb87d1df167f096753934180",
-      "signed_volume_mm3": 8125.5629348484,
+      "sha256": "7aa77f3172f5941378ea196192a8a7a0236a3b28f8b91a96678434edf0d712ac",
+      "signed_volume_mm3": 8125.5629348482,
       "triangles": 4320
     }
   },
