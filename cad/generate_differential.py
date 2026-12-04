@@ -782,15 +782,11 @@ def binary_stl_quantized_triangles(triangles):
     ]
 
 
-def quantized_vertex(point):
-    return (round(point[0], 9), round(point[1], 9), round(point[2], 9))
-
-
 def watertight_edge_report(triangles):
+    """Pair edges on exact vertex tuples, with no rounding or welding."""
     counts = {}
     for a, b, c in triangles:
-        vertices = (quantized_vertex(a), quantized_vertex(b), quantized_vertex(c))
-        for first, second in ((vertices[0], vertices[1]), (vertices[1], vertices[2]), (vertices[2], vertices[0])):
+        for first, second in ((a, b), (b, c), (c, a)):
             edge = (first, second) if first <= second else (second, first)
             counts[edge] = counts.get(edge, 0) + 1
     bad = [edge for edge, count in counts.items() if count != 2]
@@ -798,9 +794,17 @@ def watertight_edge_report(triangles):
 
 
 def validate_closed_positive_mesh(name, triangles):
-    report = watertight_edge_report(triangles)
-    if report['bad_edges']:
-        raise AssertionError('%s has %d non-manifold edges: %r' % (name, report['bad_edges'], report['bad_examples']))
+    # Edges are paired twice: on the computed coordinates and on the float32
+    # values the binary file stores. Neither pass rounds, so a seam that would
+    # only close after vertex welding fails here instead of in the file.
+    for label, candidate in (('computed', triangles), ('stored float32', binary_stl_quantized_triangles(triangles))):
+        report = watertight_edge_report(candidate)
+        if report['bad_edges']:
+            raise AssertionError('%s has %d non-manifold edges on its %s coordinates: %r' % (
+                name, report['bad_edges'], label, report['bad_examples']))
+        degenerate = sum(1 for triangle in candidate if triangle_area3(*triangle) <= 0.0)
+        if degenerate:
+            raise AssertionError('%s has %d degenerate triangles on its %s coordinates' % (name, degenerate, label))
     volume = mesh_volume(triangles)
     if volume <= 0.0:
         raise AssertionError('%s has non-positive signed volume %.12g' % (name, volume))
@@ -810,6 +814,42 @@ def validate_closed_positive_mesh(name, triangles):
     if bounds['span_x_mm'] > BED_LIMIT_X_MM + 1.0e-9 or bounds['span_y_mm'] > BED_LIMIT_Y_MM + 1.0e-9:
         raise AssertionError('%s exceeds the 180 x 180 mm bed envelope: %r' % (name, bounds))
     return {'volume_mm3': volume, 'bounds': bounds, 'edge_count': report['edges']}
+
+
+def print_orientation_report(triangles, overhang_limit_deg=45.0):
+    """Bed contact and overhang tilt measured on the stored float32 triangles.
+
+    A triangle is downward facing when its outward normal has a negative z
+    component. Its tilt from the vertical wall is atan2(-nz, hypot(nx, ny)),
+    so a vertical wall is 0 deg and a flat ceiling 90 deg. Downward-facing
+    area on z = 0 is bed contact; above the bed it is overhang.
+    """
+    limit = math.radians(overhang_limit_deg) + 1.0e-9
+    bed_contact = 0.0
+    overhang = 0.0
+    steepest = 0.0
+    flat_overhang_only = True
+    for a, b, c in binary_stl_quantized_triangles(triangles):
+        normal = cross3(subtract3(b, a), subtract3(c, a))
+        length = math.sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2])
+        if length == 0.0 or normal[2] >= 0.0:
+            continue
+        area = 0.5 * length
+        if a[2] == 0.0 and b[2] == 0.0 and c[2] == 0.0:
+            bed_contact += area
+            continue
+        tilt = math.atan2(-normal[2], math.hypot(normal[0], normal[1]))
+        steepest = max(steepest, tilt)
+        if tilt > limit:
+            overhang += area
+            if tilt < math.radians(89.9):
+                flat_overhang_only = False
+    return {
+        'bed_contact_area_mm2': bed_contact,
+        'overhang_beyond_45_deg_mm2': overhang,
+        'overhang_beyond_45_deg_is_flat_shoulders_only': flat_overhang_only,
+        'steepest_overhang_deg': math.degrees(steepest),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -988,14 +1028,19 @@ def build_carrier_mesh(config):
         for angle in config['planet_base_angles_rad']
     ]
 
-    center_loop_cw = compensated_centered_circle_loop(
-        (0.0, 0.0), CARRIER_CENTER_BORE_RADIUS_MM, hole_segments, ccw=False
+    # Each hole is one vertex list shared by its flat face and its wall. The
+    # clockwise copy used for face triangulation is that same list reversed,
+    # so face edges and wall edges meet on identical coordinates. Two loops
+    # built separately from trigonometric functions differ in their last bits
+    # and left open edges in the stored float32 file.
+    center_loop_ccw = compensated_centered_circle_loop(
+        (0.0, 0.0), CARRIER_CENTER_BORE_RADIUS_MM, hole_segments, ccw=True
     )
     center_spec = {
         'center': (0.0, 0.0),
         'radius': CARRIER_CENTER_BORE_RADIUS_MM,
         'angle': math.pi / 2.0,
-        'loop': center_loop_cw,
+        'loop': list(reversed(center_loop_ccw)),
     }
 
     # Bottom face: plate annulus with only the central bore.
@@ -1008,14 +1053,13 @@ def build_carrier_mesh(config):
     collar_loops = []
     post_loops = []
     for center, angle in zip(post_centers, config['planet_base_angles_rad']):
-        collar_cw = centered_circle_loop(center, PINION_COLLAR_RADIUS_MM, hole_segments, ccw=False)
         collar_ccw = centered_circle_loop(center, PINION_COLLAR_RADIUS_MM, hole_segments, ccw=True)
         post_ccw = centered_circle_loop(center, PINION_POST_RADIUS_MM, hole_segments, ccw=True)
         collar_specs.append({
             'center': center,
             'radius': PINION_COLLAR_RADIUS_MM,
             'angle': angle,
-            'loop': collar_cw,
+            'loop': list(reversed(collar_ccw)),
         })
         collar_loops.append((center, collar_ccw))
         post_loops.append((center, post_ccw))
@@ -1027,10 +1071,6 @@ def build_carrier_mesh(config):
     add_triangulated_horizontal_surface(triangles, bottom_triangles, 0.0, normal_up=False)
     add_triangulated_horizontal_surface(triangles, top_triangles, CARRIER_PLATE_THICKNESS_MM, normal_up=True)
     add_outer_wall(triangles, outer, 0.0, CARRIER_PLATE_THICKNESS_MM)
-
-    center_loop_ccw = compensated_centered_circle_loop(
-        (0.0, 0.0), CARRIER_CENTER_BORE_RADIUS_MM, hole_segments, ccw=True
-    )
     add_inner_wall(triangles, center_loop_ccw, 0.0, CARRIER_PLATE_THICKNESS_MM)
 
     for (center, collar_loop), (_center_check, post_loop) in zip(collar_loops, post_loops):
@@ -1579,6 +1619,16 @@ def generate(output_dir=ROOT, config=None, poses=360):
 
     for key, (triangles, metadata) in parts.items():
         metrics = validate_closed_positive_mesh(key, triangles)
+        orientation = print_orientation_report(triangles)
+        if orientation['bed_contact_area_mm2'] <= 0.0:
+            raise AssertionError('%s has no bed-contact surface in print orientation' % key)
+        if key.startswith('planet_pair'):
+            # A gear raised on a narrower neck always has a flat underside.
+            if not orientation['overhang_beyond_45_deg_is_flat_shoulders_only']:
+                raise AssertionError('%s has an overhang that is not a flat shoulder' % key)
+        elif orientation['overhang_beyond_45_deg_mm2'] != 0.0:
+            raise AssertionError('%s has %.12g mm^2 of overhang beyond 45 deg' % (
+                key, orientation['overhang_beyond_45_deg_mm2']))
         file_name = part_file_name(key, config)
         path = stl_dir / file_name
         write_binary_stl(path, triangles, 'SpurDiffLab ' + key)
@@ -1590,6 +1640,7 @@ def generate(output_dir=ROOT, config=None, poses=360):
             'signed_volume_mm3': metrics['volume_mm3'],
             'edge_count': metrics['edge_count'],
             'bounds': metrics['bounds'],
+            'print_orientation': orientation,
             'metadata': metadata,
         })
 

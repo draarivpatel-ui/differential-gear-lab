@@ -63,6 +63,30 @@ No physical print has been made, so this section is geometric preparation rather
 - Both output sun STLs are exported gear-side-down. The broad gear annulus is the bed-contact surface and the hollow shaft or hub rises above it. In this shipped orientation neither sun has a downward-facing horizontal surface above z = 0, so the sun bodies are designed to print without support. The STL orientation is a print orientation, not the assembled pose; `dimensions.json` keeps the active gear z tiers as carrier-local assembly metadata.
 - The stepped planet pinions remain upright in their assembly-axis orientation. Their raised gear sections still have horizontal underside shoulders. For a first physical print, enable supports for those shoulders or deliberately validate a bridging-oriented slicer setup. That is untested starting guidance, not a measured print result.
 
+Tilt is measured here from a vertical wall (`0 deg`) towards a flat ceiling
+(`90 deg`), so an area beyond `45 deg` is an overhang that a slicer would
+normally support. The generator measures each file as it is stored and records
+the result under `print_orientation` in `cad/dimensions.json`:
+
+| File | Bed contact (mm2) | Downward area beyond 45 deg (mm2) |
+| --- | ---: | ---: |
+| `tabletop_display_cradle.stl` | 17668.3 | 0 |
+| `carrier_frame_ring_drive_48t.stl` | 6864.9 | 0 |
+| `right_output_sun_20t.stl` | 1163.2 | 0 |
+| `left_output_sun_20t.stl` | 1084.6 | 0 |
+| `planet_pinion_pair1_lower_16t.stl` and `planet_pinion_pair2_lower_16t.stl` | 711.9 | 275.0 |
+| `planet_pinion_pair1_upper_16t.stl` and `planet_pinion_pair2_upper_16t.stl` | 494.5 | 460.7 |
+
+Every file except the pinions is free of overhang beyond `45 deg` as shipped.
+Each lower pinion has `275.0 mm2` and each upper pinion `460.7 mm2` of flat
+underside beneath its raised gear. Turning the part cannot remove it, because
+a gear wider than the neck sits at each end of the pinion.
+
+Each file is one closed shell. The generator and the test suite pair edges on
+the `float32` coordinates stored in the binary file, with no rounding or vertex
+welding, and count `0` boundary edges, `0` non-manifold edges, and `0`
+inconsistently oriented edges.
+
 ## Mechanism architecture
 
 A conventional open differential is often built with bevel gears. This kit uses a planar spur-gear analogue:

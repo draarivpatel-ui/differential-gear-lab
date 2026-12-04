@@ -228,7 +228,13 @@
         "post_top_z_mm": 23.8,
         "solid_note": "single exact heightfield manifold; no embedded overlapping post or collar shells"
       },
-      "sha256": "09ee2f865fdcab0eeb0d30fbcdbb1bcccf0506f6ae966990ac64a749994e5d9c",
+      "print_orientation": {
+        "bed_contact_area_mm2": 6864.8804540595,
+        "overhang_beyond_45_deg_is_flat_shoulders_only": true,
+        "overhang_beyond_45_deg_mm2": 0.0,
+        "steepest_overhang_deg": 0.0
+      },
+      "sha256": "8606ad548027a3ff3b4914e0e4bbfc32908e762b156ae7e5ec5e13782b09578c",
       "signed_volume_mm3": 30004.3915709166,
       "triangles": 5768
     },
@@ -254,6 +260,12 @@
         "post_radius_mm": 2.5,
         "post_top_z_mm": 32.0,
         "solid_note": "single stepped solid-of-revolution manifold; no embedded overlapping spindle shell"
+      },
+      "print_orientation": {
+        "bed_contact_area_mm2": 17668.30485511,
+        "overhang_beyond_45_deg_is_flat_shoulders_only": true,
+        "overhang_beyond_45_deg_mm2": 0.0,
+        "steepest_overhang_deg": 0.0
       },
       "sha256": "19dfc7c18bfae3cb06386cc0687562b9a744cfe974f83f9c7361622fb62886bd",
       "signed_volume_mm3": 88871.5727605104,
@@ -302,6 +314,12 @@
         "through_bore_nominal_radius_mm": 5.76,
         "unsupported_horizontal_overhang_area_mm2": 0.0
       },
+      "print_orientation": {
+        "bed_contact_area_mm2": 1084.6132937759,
+        "overhang_beyond_45_deg_is_flat_shoulders_only": true,
+        "overhang_beyond_45_deg_mm2": 0.0,
+        "steepest_overhang_deg": 0.0
+      },
       "sha256": "01f18fd4d29d486cb42a4ecbdddba5f3c2d1c81a9e8cccbab2bc68ad1baf97e8",
       "signed_volume_mm3": 7094.6376058232,
       "triangles": 4320
@@ -347,6 +365,12 @@
         "print_height_mm": 18.4,
         "section_count": 4
       },
+      "print_orientation": {
+        "bed_contact_area_mm2": 711.9389995251,
+        "overhang_beyond_45_deg_is_flat_shoulders_only": true,
+        "overhang_beyond_45_deg_mm2": 274.973093119,
+        "steepest_overhang_deg": 90.0
+      },
       "sha256": "c691268e6e8e827dfaff466a5114eae2a84e5950a87909a93168aa6a49844e68",
       "signed_volume_mm3": 11273.1125514049,
       "triangles": 5760
@@ -391,6 +415,12 @@
         "pair": 1,
         "print_height_mm": 18.4,
         "section_count": 4
+      },
+      "print_orientation": {
+        "bed_contact_area_mm2": 494.490765073,
+        "overhang_beyond_45_deg_is_flat_shoulders_only": true,
+        "overhang_beyond_45_deg_mm2": 460.7472105643,
+        "steepest_overhang_deg": 90.0
       },
       "sha256": "7fa536935220d6291f634a6b6fbde745bbf5ba27e2bb6e7a7164b6a92b638f08",
       "signed_volume_mm3": 11273.112551405,
@@ -438,6 +468,12 @@
         "print_height_mm": 18.4,
         "section_count": 4
       },
+      "print_orientation": {
+        "bed_contact_area_mm2": 711.9389995251,
+        "overhang_beyond_45_deg_is_flat_shoulders_only": true,
+        "overhang_beyond_45_deg_mm2": 274.973093119,
+        "steepest_overhang_deg": 90.0
+      },
       "sha256": "900a92f31c5d54bd64bc04473c5a9244a119a2ffa6805920f6585f1d66a61d9b",
       "signed_volume_mm3": 11273.1125514049,
       "triangles": 5760
@@ -483,6 +519,12 @@
         "pair": 2,
         "print_height_mm": 18.4,
         "section_count": 4
+      },
+      "print_orientation": {
+        "bed_contact_area_mm2": 494.490765073,
+        "overhang_beyond_45_deg_is_flat_shoulders_only": true,
+        "overhang_beyond_45_deg_mm2": 460.7472105643,
+        "steepest_overhang_deg": 90.0
       },
       "sha256": "3be4147f3a7a95e2480940beb86d260e3310ceaac948a9b0375f23a4728c0342",
       "signed_volume_mm3": 11273.112551405,
@@ -530,6 +572,12 @@
         "through_bore_nominal_diameter_mm": 5.72,
         "through_bore_nominal_radius_mm": 2.86,
         "unsupported_horizontal_overhang_area_mm2": 0.0
+      },
+      "print_orientation": {
+        "bed_contact_area_mm2": 1163.1636441669,
+        "overhang_beyond_45_deg_is_flat_shoulders_only": true,
+        "overhang_beyond_45_deg_mm2": 0.0,
+        "steepest_overhang_deg": 0.0
       },
       "sha256": "7aa77f3172f5941378ea196192a8a7a0236a3b28f8b91a96678434edf0d712ac",
       "signed_volume_mm3": 8125.5629348482,

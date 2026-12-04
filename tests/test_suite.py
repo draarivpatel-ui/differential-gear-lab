@@ -71,15 +71,12 @@ def read_binary_stl(path):
     return {'data': data, 'count': declared, 'triangles': triangles}
 
 
-def quantized(point, digits=6):
-    return tuple(round(component, digits) for component in point)
-
-
 def edge_report(triangles):
+    """Pair edges on the exact stored float32 vertex tuples, with no rounding."""
     undirected = {}
     directed = {}
     for triangle in triangles:
-        vertices = [quantized(vertex) for vertex in triangle['vertices']]
+        vertices = [tuple(vertex) for vertex in triangle['vertices']]
         for index in range(3):
             a = vertices[index]
             b = vertices[(index + 1) % 3]
@@ -87,6 +84,9 @@ def edge_report(triangles):
             undirected[key] = undirected.get(key, 0) + 1
             directed[(a, b)] = directed.get((a, b), 0) + 1
     return {
+        'boundary_edges': sum(1 for count in undirected.values() if count == 1),
+        'non_manifold_edges': sum(1 for count in undirected.values() if count > 2),
+        'orientation_breaks': sum(1 for (a, b) in directed if directed.get((b, a), 0) != 1),
         'bad_undirected': [edge for edge, count in undirected.items() if count != 2],
         'bad_directed': [edge for edge, count in directed.items() if count != 1],
         'edge_count': len(undirected),
@@ -186,6 +186,29 @@ def horizontal_downward_surface_areas(mesh, z_tolerance=1.0e-6):
         'bed_contact_mm2': bed_contact,
         'unsupported_horizontal_mm2': unsupported,
     }
+
+
+def steep_downward_faces(mesh, limit_deg=45.0):
+    """Downward-facing faces above the bed that tilt beyond ``limit_deg``.
+
+    Tilt is measured from a vertical wall (0 deg) towards a flat ceiling
+    (90 deg). Returns a list of (area, tilt_deg) read from the stored
+    coordinates.
+    """
+    limit = math.radians(limit_deg) + 1.0e-9
+    steep = []
+    for triangle in mesh['triangles']:
+        a, b, c = triangle['vertices']
+        ux, uy, uz = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+        vx, vy, vz = (c[0] - a[0], c[1] - a[1], c[2] - a[2])
+        nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        length = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if length == 0.0 or nz >= 0.0 or a[2] == b[2] == c[2] == 0.0:
+            continue
+        tilt = math.atan2(-nz, math.hypot(nx, ny))
+        if tilt > limit:
+            steep.append((0.5 * length, math.degrees(tilt)))
+    return steep
 
 
 def self_intersection_count(points):
@@ -482,6 +505,51 @@ class BinaryStlTests(unittest.TestCase):
                 self.assertEqual(0.0, metadata['unsupported_horizontal_overhang_area_mm2'])
                 self.assertAlmostEqual(metadata['bed_contact_area_mm2'], areas['bed_contact_mm2'], delta=1.0e-6)
                 self.assertIn('gear-side-down', metadata['print_orientation'])
+
+    def test_every_stl_is_closed_on_its_stored_float32_coordinates(self):
+        for path in self.paths:
+            with self.subTest(part=path.name):
+                edges = edge_report(read_binary_stl(path)['triangles'])
+                self.assertEqual(0, edges['boundary_edges'])
+                self.assertEqual(0, edges['non_manifold_edges'])
+                self.assertEqual(0, edges['orientation_breaks'])
+
+    def test_every_stl_rests_on_its_bed_face(self):
+        for key, part in self.manifest['parts'].items():
+            with self.subTest(part=key):
+                mesh = read_binary_stl(CAD / part['file'])
+                self.assertEqual(0.0, mesh_metrics(mesh)['min_z'])
+                areas = horizontal_downward_surface_areas(mesh)
+                self.assertGreater(areas['bed_contact_mm2'], 0.0)
+                self.assertAlmostEqual(
+                    part['print_orientation']['bed_contact_area_mm2'],
+                    areas['bed_contact_mm2'],
+                    delta=1.0e-6 * areas['bed_contact_mm2'],
+                )
+
+    def test_overhang_beyond_45_degrees_is_limited_to_flat_pinion_shoulders(self):
+        for key, part in self.manifest['parts'].items():
+            with self.subTest(part=key):
+                faces = steep_downward_faces(read_binary_stl(CAD / part['file']))
+                area = sum(face[0] for face in faces)
+                self.assertAlmostEqual(
+                    part['print_orientation']['overhang_beyond_45_deg_mm2'],
+                    area,
+                    delta=1.0e-6 * max(area, 1.0),
+                )
+                if key.startswith('planet_pair'):
+                    self.assertGreater(area, 0.0)
+                    for _face_area, tilt_deg in faces:
+                        self.assertGreater(tilt_deg, 89.9)
+                else:
+                    self.assertEqual(0.0, area)
+
+    def test_readme_states_the_measured_print_orientation(self):
+        text = README.read_text(encoding='utf-8')
+        self.assertIn('## Print orientation and support expectations', text)
+        for key in ('planet_pair1_lower', 'planet_pair1_upper'):
+            overhang = self.manifest['parts'][key]['print_orientation']['overhang_beyond_45_deg_mm2']
+            self.assertIn('%.1f mm2' % overhang, text)
 
     def test_regeneration_is_byte_for_byte_deterministic(self):
         with tempfile.TemporaryDirectory(prefix='spurdifflab-regen-') as temporary:
