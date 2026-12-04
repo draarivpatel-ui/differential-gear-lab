@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpurDiffLab — Planar Spur-Gear Differential Studio</title>
+<style>
+:root{
+  --bg:#0c1220; --panel:#141d30; --panel2:#18243a; --ink:#eef4ff; --muted:#9fb0ca;
+  --line:#2e3d59; --left:#f6a83b; --right:#58a6ff; --carrier:#9be26d; --pinion:#c792ea;
+  --danger:#ff6b6b; --accent:#64d9ff; --paper:#f7f9ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:radial-gradient(circle at 20% 0%,#17243e 0,#0c1220 42rem);color:var(--ink);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100vh;padding:22px}
+main{max-width:1220px;margin:0 auto}
+header{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+h1{font-size:clamp(1.55rem,3.2vw,2.5rem);line-height:1.05;margin:0 0 7px;letter-spacing:-.03em}
+h2{font-size:1rem;margin:0 0 10px;color:#dce8ff}
+p{margin:0 0 10px}.subtitle{color:var(--muted);max-width:820px}.formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#eaf7d2;background:#101a20;border:1px solid #29442e;border-radius:9px;padding:8px 11px;display:inline-block;margin-top:4px}
+.panel{background:linear-gradient(180deg,rgba(24,36,58,.96),rgba(17,25,42,.96));border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.controls{display:grid;grid-template-columns:1.3fr .9fr .8fr;gap:14px;padding:14px;margin-bottom:16px}
+.control-box{padding:12px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06)}
+.button-row{display:flex;flex-wrap:wrap;gap:8px}.mode-button,.action-button{border:1px solid #3a4b6d;background:#101827;color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer;font-weight:650;transition:.15s transform,.15s background,.15s border-color}.mode-button:hover,.action-button:hover{transform:translateY(-1px);border-color:#6d84ad}.mode-button[aria-pressed="true"]{background:#243c65;border-color:#79a8ff;color:#fff;box-shadow:inset 0 0 0 1px rgba(121,168,255,.35)}.action-button.primary{background:#1f6e8c;border-color:#58c8e8}.action-button.warn{background:#5d2730;border-color:#c75c68}.action-button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+label{display:block;color:var(--muted);font-size:.86rem;margin:8px 0 4px}input[type=range]{width:100%;accent-color:#64d9ff}.toggle-line{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted)}.toggle-line input{accent-color:#64d9ff}
+.demo-progress{height:8px;background:#0d1422;border-radius:99px;overflow:hidden;margin-top:10px;border:1px solid #2d3a54}.demo-progress>div{height:100%;width:0%;background:linear-gradient(90deg,#64d9ff,#9be26d);transition:width .1s linear}.demo-caption{min-height:2.4em;color:#dce8ff;font-size:.92rem;margin-top:8px}
+.stage{padding:12px;position:relative}.canvas-wrap{position:relative;width:100%;overflow:hidden;border-radius:12px;background:#09101d;border:1px solid #263650}canvas{display:block;width:100%;height:auto}.legend{position:absolute;left:22px;top:20px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}.chip{font-size:.78rem;padding:4px 8px;border-radius:999px;background:rgba(8,13,24,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(3px)}.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:5px;vertical-align:-.05em}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.readout{background:#0d1626;border:1px solid #2a3a58;border-radius:11px;padding:9px 10px}.readout b{display:block;font-size:.78rem;color:var(--muted);font-weight:600}.readout span{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.05rem}
+.explain{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.explain article{padding:15px}.explain h2{color:#fff}.explain p,.explain li{color:var(--muted)}.explain ul{margin:8px 0 0 1.2em;padding:0}.offline-note{margin-top:16px;color:#8294ae;font-size:.84rem;text-align:center}
+@media(max-width:900px){.controls,.explain{grid-template-columns:1fr}.readouts{grid-template-columns:repeat(2,1fr)}header{display:block}body{padding:12px}}
+@media(prefers-reduced-motion:reduce){.mode-button,.action-button,.demo-progress>div{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>SpurDiffLab</h1>
+      <p class="subtitle">Interactive offline studio for a printable planar spur-gear differential. The animation is a kinematic schematic paired with the exact faceted CAD audit generated in this repository.</p>
+      <span class="formula">ω<sub>carrier</sub> = ½(ω<sub>left</sub> + ω<sub>right</sub>)</span>
+    </div>
+  </header>
+
+  <section class="panel controls" aria-label="Simulation controls">
+    <div class="control-box">
+      <h2>Operating mode</h2>
+      <div class="button-row" role="group" aria-label="Differential operating mode">
+        <button class="mode-button" data-mode="straight" aria-pressed="true">Straight driving</button>
+        <button class="mode-button" data-mode="one_wheel_locked" aria-pressed="false">One wheel locked</button>
+        <button class="mode-button" data-mode="counter_rotating" aria-pressed="false">Counter-rotating</button>
+      </div>
+      <label for="speedInput">Input magnitude <span id="speedValue">1.00×</span></label>
+      <input id="speedInput" type="range" min="0.25" max="2" step="0.05" value="1">
+      <div class="toggle-line"><input id="pauseToggle" type="checkbox"><label for="pauseToggle" style="display:inline;margin:0">Pause animation</label></div>
+    </div>
+    <div class="control-box">
+      <h2>30 second judge demo</h2>
+      <div class="button-row">
+        <button id="demoButton" class="action-button primary">Run demo</button>
+        <button id="cancelDemoButton" class="action-button warn" disabled>Cancel</button>
+        <button id="replayDemoButton" class="action-button">Replay</button>
+      </div>
+      <div class="demo-progress" aria-hidden="true"><div id="demoProgress"></div></div>
+      <div id="demoCaption" class="demo-caption">Demo idle. It sequences straight driving, one locked output, counter-rotation, and a summary in 30 seconds.</div>
+    </div>
+    <div class="control-box">
+      <h2>Export</h2>
+      <p style="color:var(--muted);font-size:.9rem">Save the current schematic, mode readout, torque split, and velocity bars as a standalone SVG.</p>
+      <button id="svgButton" class="action-button primary">Export SVG</button>
+    </div>
+  </section>
+
+  <section class="panel stage">
+    <div class="canvas-wrap">
+      <div class="legend" aria-hidden="true">
+        <span class="chip"><span class="dot" style="background:var(--left)"></span>left lower-tier sun</span>
+        <span class="chip"><span class="dot" style="background:var(--right)"></span>right upper-tier sun</span>
+        <span class="chip"><span class="dot" style="background:var(--carrier)"></span>carrier/ring drive</span>
+        <span class="chip"><span class="dot" style="background:var(--pinion)"></span>stepped pinion pair</span>
+      </div>
+      <canvas id="studioCanvas" width="1220" height="700" aria-label="Animated planar spur gear differential schematic and plots"></canvas>
+    </div>
+    <div class="readouts" aria-live="polite">
+      <div class="readout"><b>left output ω</b><span id="leftReadout">+1.000</span></div>
+      <div class="readout"><b>carrier ω</b><span id="carrierReadout">+1.000</span></div>
+      <div class="readout"><b>right output ω</b><span id="rightReadout">+1.000</span></div>
+      <div class="readout"><b>ideal torque split</b><span>50.0% / 50.0%</span></div>
+    </div>
+  </section>
+
+  <section class="explain">
+    <article class="panel">
+      <h2>Why the average is exact</h2>
+      <p>With the carrier as the rotating reference frame, every mesh is a fixed-axis external spur mesh. The lower pinion reverses the left sun relation, the pinion-pinion mesh reverses sign again, and the upper pinion reverses it once more.</p>
+      <p>The chain constraint reduces to <b>ω<sub>L</sub> + ω<sub>R</sub> = 2ω<sub>C</sub></b>, exactly the averaging identity.</p>
+    </article>
+    <article class="panel">
+      <h2>What the z tiers do</h2>
+      <p>The left and right output sun gears are coaxial but occupy separate axial tiers. Each stepped planet pinion has a wide active gear section in one sun tier and a narrower neck beside the opposite sun. The two pinions meet in a middle bridge tier.</p>
+      <p>The CAD generator times those bridge teeth into the printed solid. Coaxial output shafts are integral printed features; no separate fasteners, shafts, bearings, spacers, or metal hardware are used.</p>
+    </article>
+    <article class="panel">
+      <h2>Torque interpretation</h2>
+      <p>In the ideal quasi-static frictionless model, an open differential applies equal torque to both outputs: 50% left and 50% right. Traction differences change speeds, not this ideal torque split.</p>
+      <ul><li>Straight: equal speeds.</li><li>Locked right: left runs at twice carrier speed.</li><li>Counter-rotating: carrier speed is zero.</li></ul>
+    </article>
+  </section>
+  <p class="offline-note">This page is self-contained HTML/CSS/JavaScript. It makes no network requests and uses no external fonts, libraries, images, analytics, or services.</p>
+</main>
+<script>
+(function(){
+'use strict';
+const TAU=Math.PI*2;
+const canvas=document.getElementById('studioCanvas');
+const ctx=canvas.getContext('2d');
+const modeButtons=Array.from(document.querySelectorAll('.mode-button'));
+const speedInput=document.getElementById('speedInput');
+const speedValue=document.getElementById('speedValue');
+const pauseToggle=document.getElementById('pauseToggle');
+const demoButton=document.getElementById('demoButton');
+const cancelDemoButton=document.getElementById('cancelDemoButton');
+const replayDemoButton=document.getElementById('replayDemoButton');
+const demoProgress=document.getElementById('demoProgress');
+const demoCaption=document.getElementById('demoCaption');
+const svgButton=document.getElementById('svgButton');
+const readouts={
+  left:document.getElementById('leftReadout'),
+  carrier:document.getElementById('carrierReadout'),
+  right:document.getElementById('rightReadout')
+};
+const colors={left:'#f6a83b',right:'#58a6ff',carrier:'#9be26d',pinion:'#c792ea',ink:'#eef4ff',muted:'#9fb0ca',grid:'#273854'};
+const state={
+  mode:'straight', inputMagnitude:1, running:true,
+  time:0,lastNow:null, carrierAngle:0,leftAngle:0,rightAngle:0,lowerPinionAngle:0,upperPinionAngle:0,
+  demoActive:false,demoStart:0,demoElapsed:0,history:[],lastHistoryT:-1
+};
+function speedsForMode(mode,mag){
+  if(mode==='straight')return{left:mag,right:mag,carrier:mag};
+  if(mode==='one_wheel_locked')return{left:2*mag,right:0,carrier:mag};
+  return{left:mag,right:-mag,carrier:0};
+}
+function currentSpeeds(){return speedsForMode(state.mode,state.inputMagnitude)}
+function pinionRates(sp){
+  const ratio=20/16;
+  return{
+    lower:sp.carrier-ratio*(sp.left-sp.carrier),
+    upper:sp.carrier-ratio*(sp.right-sp.carrier)
+  };
+}
+function fmt(v){return(v>=0?'+':'')+v.toFixed(3)}
+function resizeCanvasForDpi(){
+  const ratio=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+  const cssWidth=canvas.clientWidth||1220;
+  const cssHeight=cssWidth*700/1220;
+  const w=Math.round(cssWidth*ratio),h=Math.round(cssHeight*ratio);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  ctx.setTransform(canvas.width/1220,0,0,canvas.width/1220,0,0);
+}
+function gearPolygon(cx,cy,rRoot,rTip,teeth,rotation){
+  const pts=[];
+  for(let i=0;i<teeth;i++){
+    const a=rotation+TAU*i/teeth, half=Math.PI/teeth;
+    const vals=[[rRoot,a-half],[rRoot,a-half*.62],[rTip,a-half*.34],[rTip,a+half*.34],[rRoot,a+half*.62],[rRoot,a+half]];
+    for(const v of vals)pts.push([cx+v[0]*Math.cos(v[1]),cy+v[0]*Math.sin(v[1])]);
+  }
+  return pts;
+}
+function pathPolygon(context,pts){context.beginPath();pts.forEach((p,i)=>i?context.lineTo(p[0],p[1]):context.moveTo(p[0],p[1]));context.closePath()}
+function drawGear(context,cx,cy,rRoot,rTip,teeth,rotation,fill,stroke,bore){
+  const pts=gearPolygon(cx,cy,rRoot,rTip,teeth,rotation);
+  pathPolygon(context,pts);context.fillStyle=fill;context.fill();context.lineWidth=1.6;context.strokeStyle=stroke;context.stroke();
+  context.beginPath();context.arc(cx,cy,bore,0,TAU);context.fillStyle='#09101d';context.fill();context.strokeStyle='rgba(255,255,255,.45)';context.lineWidth=1.2;context.stroke();
+  context.beginPath();context.moveTo(cx,cy);context.lineTo(cx+Math.cos(rotation)*(rTip+9),cy+Math.sin(rotation)*(rTip+9));context.strokeStyle='rgba(255,255,255,.82)';context.lineWidth=2;context.stroke();
+  context.beginPath();context.arc(cx+Math.cos(rotation)*(rTip+9),cy+Math.sin(rotation)*(rTip+9),3.2,0,TAU);context.fillStyle='#fff';context.fill();
+}
+function drawRing(context,cx,cy,radius,rotation){
+  drawGear(context,cx,cy,radius-7,radius,48,rotation,'rgba(155,226,109,.16)','rgba(155,226,109,.72)',8);
+  context.save();context.setLineDash([5,6]);context.beginPath();context.arc(cx,cy,radius+5,0,TAU);context.strokeStyle='rgba(155,226,109,.32)';context.lineWidth=1;context.stroke();context.restore();
+}
+function drawMechanism(context){
+  const cx=330,cy=355;
+  const sp=currentSpeeds();
+  const rates=pinionRates(sp);
+  const scale=2.35;
+  const orbit=36*scale;
+  const half=Math.asin(16/36);
+  const baseAngles=[-half,half,Math.PI-half,Math.PI+half];
+  context.save();
+  context.fillStyle='#09101d';context.fillRect(0,0,720,700);
+  const bg=context.createRadialGradient(cx,cy,20,cx,cy,285);bg.addColorStop(0,'#13203a');bg.addColorStop(1,'#09101d');context.fillStyle=bg;context.fillRect(0,0,720,700);
+  context.strokeStyle='rgba(100,217,255,.08)';context.lineWidth=1;
+  for(let r=50;r<=250;r+=50){context.beginPath();context.arc(cx,cy,r,0,TAU);context.stroke()}
+  drawRing(context,cx,cy,50*scale,state.carrierAngle);
+  context.beginPath();context.arc(cx,cy,orbit,0,TAU);context.setLineDash([4,7]);context.strokeStyle='rgba(238,244,255,.22)';context.stroke();context.setLineDash([]);
+  // Lower tier first, then the visually raised upper tier.  The upper gear is
+  // drawn a few pixels upward solely as a z-tier cue; labels make this explicit.
+  drawGear(context,cx,cy+7,17.5*scale,22*scale,20,state.leftAngle,'rgba(246,168,59,.48)','rgba(246,168,59,.92)',8);
+  drawGear(context,cx,cy-7,17.5*scale,22*scale,20,state.rightAngle,'rgba(88,166,255,.55)','rgba(88,166,255,.96)',8);
+  for(let i=0;i<4;i++){
+    const a=baseAngles[i]+state.carrierAngle;
+    const x=cx+orbit*Math.cos(a),y=cy+orbit*Math.sin(a);
+    const lower=i%2===0;
+    const rot=(lower?state.lowerPinionAngle:state.upperPinionAngle)+(i>=2?Math.PI:0);
+    const fill=lower?'rgba(246,168,59,.68)':'rgba(88,166,255,.68)';
+    drawGear(context,x,y,13.5*scale,18*scale,16,rot,fill,'rgba(199,146,234,.96)',6.5);
+    context.beginPath();context.arc(x,y,13*scale*.48,0,TAU);context.strokeStyle='rgba(199,146,234,.75)';context.lineWidth=2.2;context.stroke();
+    context.fillStyle='rgba(238,244,255,.86)';context.font='11px ui-monospace,monospace';context.textAlign='center';context.fillText(lower?'L'+(Math.floor(i/2)+1):'R'+(Math.floor(i/2)+1),x,y+4);
+  }
+  context.fillStyle='#eaf2ff';context.font='700 15px system-ui,sans-serif';context.textAlign='left';
+  context.fillText('top-view schematic: coaxial z tiers offset for visibility',24,660);
+  context.fillStyle='rgba(238,244,255,.64)';context.font='12px system-ui,sans-serif';
+  context.fillText('lower/upper pinions mesh in the hidden middle bridge tier; balanced duplicate pair is 180° away',24,680);
+  context.restore();
+}
+function roundedRect(context,x,y,w,h,r){context.beginPath();context.moveTo(x+r,y);context.arcTo(x+w,y,x+w,y+h,r);context.arcTo(x+w,y+h,x,y+h,r);context.arcTo(x,y+h,x,y,r);context.arcTo(x,y,x+w,y,r);context.closePath()}
+function drawBar(context,x,y,w,h,value,max,color,label){
+  context.fillStyle='rgba(255,255,255,.06)';roundedRect(context,x,y,w,h,5);context.fill();
+  const ww=Math.max(0,Math.min(w,Math.abs(value)/max*w));
+  context.fillStyle=color;roundedRect(context,x,y,ww,h,5);context.fill();
+  context.fillStyle='#dce8ff';context.font='12px system-ui,sans-serif';context.textAlign='left';context.fillText(label,x,y-5);
+  context.textAlign='right';context.fillText(fmt(value),x+w,y-5);
+}
+function drawPlots(context){
+  const sp=currentSpeeds();
+  const x0=760,y0=45,w=420;
+  context.save();
+  context.fillStyle='#0d1626';roundedRect(context,740,20,455,650,14);context.fill();context.strokeStyle='#2a3a58';context.stroke();
+  context.fillStyle='#eef4ff';context.font='700 18px system-ui,sans-serif';context.textAlign='left';context.fillText('Live kinematics',x0,y0);
+  context.fillStyle='#9fb0ca';context.font='13px system-ui,sans-serif';context.fillText('units: input-normalized rad/s',x0,y0+22);
+  drawBar(context,x0,105,w,16,sp.left,2,colors.left,'left output');
+  drawBar(context,x0,160,w,16,sp.carrier,2,colors.carrier,'carrier');
+  drawBar(context,x0,215,w,16,sp.right,2,colors.right,'right output');
+  context.fillStyle='#eef4ff';context.font='700 15px system-ui,sans-serif';context.fillText('Torque split (ideal quasi-static)',x0,270);
+  context.fillStyle='rgba(255,255,255,.07)';roundedRect(context,x0,292,w,34,7);context.fill();
+  context.fillStyle=colors.left;roundedRect(context,x0,292,w/2,34,7);context.fill();
+  context.fillStyle=colors.right;context.fillRect(x0+w/2,292,w/2,34);
+  context.fillStyle='#08111f';context.font='700 13px system-ui,sans-serif';context.textAlign='center';context.fillText('left 50%',x0+w/4,314);context.fillText('right 50%',x0+3*w/4,314);
+  context.fillStyle='#9fb0ca';context.font='12px system-ui,sans-serif';context.textAlign='left';context.fillText('Open-differential idealization: equal output torque; traction changes speed.',x0,350);
+  context.fillStyle='#eef4ff';context.font='700 15px system-ui,sans-serif';context.fillText('Angular velocity history',x0,392);
+  const px=x0,py=415,pw=w,ph=185;
+  context.fillStyle='#09101d';context.fillRect(px,py,pw,ph);
+  context.strokeStyle='#2a3a58';context.strokeRect(px,py,pw,ph);
+  context.strokeStyle='rgba(255,255,255,.08)';context.lineWidth=1;
+  for(let gy=-2;gy<=2;gy++){const yy=py+ph/2-gy*ph/5;context.beginPath();context.moveTo(px,yy);context.lineTo(px+pw,yy);context.stroke()}
+  context.fillStyle='#9fb0ca';context.font='11px ui-monospace,monospace';context.fillText('+2',px+5,py+13);context.fillText('0',px+5,py+ph/2-4);context.fillText('−2',px+5,py+ph-7);
+  const windowSeconds=8;
+  const traces=[['left',colors.left],['carrier',colors.carrier],['right',colors.right]];
+  for(const trace of traces){
+    const key=trace[0],color=trace[1];context.beginPath();let started=false;
+    for(const sample of state.history){
+      const age=state.time-sample.t;if(age>windowSeconds)continue;
+      const xx=px+pw-(age/windowSeconds)*pw;
+      const yy=py+ph/2-sample[key]*ph/5;
+      if(!started){context.moveTo(xx,yy);started=true}else context.lineTo(xx,yy);
+    }
+    context.strokeStyle=color;context.lineWidth=2;context.stroke();
+  }
+  context.fillStyle='#9fb0ca';context.font='12px system-ui,sans-serif';
+  context.fillText('8 second rolling window',px,py+ph+23);
+  const residual=sp.carrier-.5*(sp.left+sp.right);
+  context.fillStyle='#dff8ce';context.font='13px ui-monospace,monospace';
+  context.fillText('residual ωc−½(ωl+ωr) = '+residual.toExponential(2),x0,648);
+  context.restore();
+}
+function updateHistory(sp){
+  if(state.time-state.lastHistoryT<1/30)return;
+  state.lastHistoryT=state.time;
+  state.history.push({t:state.time,left:sp.left,carrier:sp.carrier,right:sp.right});
+  while(state.history.length&&state.time-state.history[0].t>9)state.history.shift();
+}
+function draw(){
+  resizeCanvasForDpi();
+  ctx.clearRect(0,0,1220,700);
+  drawMechanism(ctx);
+  drawPlots(ctx);
+}
+function demoModeAt(t){
+  if(t<3)return{mode:'straight',caption:'0–3 s: orientation — the carrier ring, coaxial output tiers, and two balanced pinion pairs.'};
+  if(t<11)return{mode:'straight',caption:'3–11 s: straight driving — all three angular velocities are equal.'};
+  if(t<19)return{mode:'one_wheel_locked',caption:'11–19 s: right output locked — the left output runs at exactly twice carrier speed.'};
+  if(t<27)return{mode:'counter_rotating',caption:'19–27 s: counter-rotating outputs — equal and opposite speeds make carrier speed zero.'};
+  return{mode:'straight',caption:'27–30 s: summary — ωcarrier remains the exact average of the two output speeds.'};
+}
+function setMode(mode){
+  state.mode=mode;
+  modeButtons.forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.mode===mode?'true':'false'));
+}
+function startDemo(){
+  state.demoActive=true;state.demoStart=performance.now();state.demoElapsed=0;
+  demoButton.disabled=true;cancelDemoButton.disabled=false;
+}
+function cancelDemo(){
+  state.demoActive=false;demoButton.disabled=false;cancelDemoButton.disabled=true;demoProgress.style.width='0%';
+  demoCaption.textContent='Demo cancelled. Manual mode control is active.';
+}
+function updateDemo(now){
+  if(!state.demoActive)return;
+  const elapsed=(now-state.demoStart)/1000;state.demoElapsed=elapsed;
+  if(elapsed>=30){
+    state.demoActive=false;demoButton.disabled=false;cancelDemoButton.disabled=true;demoProgress.style.width='100%';
+    demoCaption.textContent='Demo complete. Use Replay to run the same deterministic 30 second sequence again.';
+    return;
+  }
+  const step=demoModeAt(elapsed);setMode(step.mode);demoCaption.textContent=step.caption;demoProgress.style.width=(elapsed/30*100).toFixed(2)+'%';
+}
+function tick(now){
+  if(state.lastNow===null)state.lastNow=now;
+  const dt=Math.min(.05,(now-state.lastNow)/1000);state.lastNow=now;
+  updateDemo(now);
+  const sp=currentSpeeds();
+  if(!pauseToggle.checked){
+    const base=.85,rates=pinionRates(sp);
+    state.time+=dt*base;
+    state.carrierAngle=(state.carrierAngle+sp.carrier*dt*base)%TAU;
+    state.leftAngle=(state.leftAngle+sp.left*dt*base)%TAU;
+    state.rightAngle=(state.rightAngle+sp.right*dt*base)%TAU;
+    state.lowerPinionAngle=(state.lowerPinionAngle+rates.lower*dt*base)%TAU;
+    state.upperPinionAngle=(state.upperPinionAngle+rates.upper*dt*base)%TAU;
+    updateHistory(sp);
+  }
+  readouts.left.textContent=fmt(sp.left);
+  readouts.carrier.textContent=fmt(sp.carrier);
+  readouts.right.textContent=fmt(sp.right);
+  draw();
+  requestAnimationFrame(tick);
+}
+function svgGear(cx,cy,rRoot,rTip,teeth,rotation,fill,stroke){
+  const pts=gearPolygon(cx,cy,rRoot,rTip,teeth,rotation).map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
+  return'<polygon points="'+pts+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.5"/>';
+}
+function exportSvg(){
+  const sp=currentSpeeds();
+  const cx=250,cy=270,scale=2.1,orbit=36*scale,half=Math.asin(16/36);
+  const baseAngles=[-half,half,Math.PI-half,Math.PI+half];
+  let parts=[];
+  parts.push(svgGear(cx,cy,50*scale-7,50*scale,48,state.carrierAngle,'rgba(155,226,109,.15)','#9be26d'));
+  parts.push(svgGear(cx,cy+6,17.5*scale,22*scale,20,state.leftAngle,'rgba(246,168,59,.48)','#f6a83b'));
+  parts.push(svgGear(cx,cy-6,17.5*scale,22*scale,20,state.rightAngle,'rgba(88,166,255,.55)','#58a6ff'));
+  for(let i=0;i<4;i++){
+    const a=baseAngles[i]+state.carrierAngle,x=cx+orbit*Math.cos(a),y=cy+orbit*Math.sin(a),lower=i%2===0;
+    const rot=(lower?state.lowerPinionAngle:state.upperPinionAngle)+(i>=2?Math.PI:0);
+    parts.push(svgGear(x,y,13.5*scale,18*scale,16,rot,lower?'rgba(246,168,59,.68)':'rgba(88,166,255,.68)','#c792ea'));
+  }
+  const bars=[
+    ['left',sp.left,'#f6a83b',480],['carrier',sp.carrier,'#9be26d',530],['right',sp.right,'#58a6ff',580]
+  ].map(row=>{
+    const width=Math.abs(row[1])/2*270;
+    return'<text x="540" y="'+(row[3]-9)+'" fill="#9fb0ca" font-size="14">'+row[0]+'</text><rect x="540" y="'+row[3]+'" width="270" height="18" rx="5" fill="#202b42"/><rect x="540" y="'+row[3]+'" width="'+width.toFixed(2)+'" height="18" rx="5" fill="'+row[2]+'"/><text x="825" y="'+(row[3]+14)+'" fill="#eef4ff" font-size="13" text-anchor="end">'+fmt(row[1])+'</text>';
+  }).join('\n');
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="900" height="650" viewBox="0 0 900 650">\n'+
+    '<rect width="900" height="650" fill="#0c1220"/>\n'+
+    '<text x="30" y="42" fill="#eef4ff" font-size="28" font-weight="700" font-family="system-ui,sans-serif">SpurDiffLab schematic</text>\n'+
+    '<text x="30" y="68" fill="#9fb0ca" font-size="14" font-family="system-ui,sans-serif">mode '+state.mode+' · ωcarrier = ½(ωleft + ωright)</text>\n'+
+    parts.join('\n')+'\n'+
+    '<text x="540" y="430" fill="#eef4ff" font-size="18" font-weight="700" font-family="system-ui,sans-serif">Angular velocities</text>\n'+bars+'\n'+
+    '<text x="540" y="250" fill="#eef4ff" font-size="18" font-weight="700" font-family="system-ui,sans-serif">Torque split</text>\n'+
+    '<rect x="540" y="270" width="135" height="28" fill="#f6a83b"/><rect x="675" y="270" width="135" height="28" fill="#58a6ff"/>\n'+
+    '<text x="607" y="289" fill="#08111f" font-size="13" text-anchor="middle">left 50%</text><text x="742" y="289" fill="#08111f" font-size="13" text-anchor="middle">right 50%</text>\n'+
+    '<text x="30" y="620" fill="#9fb0ca" font-size="12" font-family="system-ui,sans-serif">Offline schematic export; CAD solids are generated separately as binary STL.</text>\n</svg>';
+  const blob=new Blob([svg],{type:'image/svg+xml'});
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='spurdifflab-schematic.svg';document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+modeButtons.forEach(btn=>btn.addEventListener('click',()=>{if(!state.demoActive)setMode(btn.dataset.mode)}));
+speedInput.addEventListener('input',()=>{state.inputMagnitude=parseFloat(speedInput.value);speedValue.textContent=state.inputMagnitude.toFixed(2)+'×'});
+demoButton.addEventListener('click',startDemo);
+replayDemoButton.addEventListener('click',startDemo);
+cancelDemoButton.addEventListener('click',cancelDemo);
+svgButton.addEventListener('click',exportSvg);
+window.addEventListener('resize',draw);
+setMode('straight');draw();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

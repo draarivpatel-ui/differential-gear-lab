@@ -1,0 +1,533 @@
+{
+  "assembly_z_mm": {
+    "bridge_bottom": 12.2,
+    "bridge_top": 16.2,
+    "carrier_plate_bottom": 0.0,
+    "carrier_plate_top": 4.0,
+    "lower_sun_bottom": 5.0,
+    "lower_sun_top": 11.0,
+    "pinion_bottom": 5.0,
+    "pinion_top": 23.4,
+    "upper_sun_bottom": 17.4,
+    "upper_sun_top": 23.4
+  },
+  "audit": {
+    "fits": {
+      "active_pinion_to_neighbour_neck_radial_mm": 1.0,
+      "axial_separations": {
+        "bridge_top_to_upper_sun_bottom_mm": 1.2,
+        "carrier_top_to_lower_sun_bottom_mm": 1.0,
+        "lower_sun_top_to_bridge_bottom_mm": 1.2
+      },
+      "coaxial_shaft_stack": {
+        "carrier_bore_inradius_mm": 8.7498679589,
+        "invariant_under_carrier_rotation": true,
+        "lower_hub_bore_inradius_mm": 5.7490747133,
+        "lower_hub_outer_to_carrier_bore_radial_mm": 0.3498679589,
+        "minimum_coaxial_radial_clearance_mm": 0.3490747133,
+        "spindle_to_upper_shaft_bore_radial_mm": 0.3495413796,
+        "upper_shaft_bore_inradius_mm": 2.8495413796,
+        "upper_shaft_outer_to_lower_hub_bore_radial_mm": 0.3490747133
+      },
+      "intentional_bearing_contacts": {
+        "carrier_collar_to_pinion_bottom_gap_mm": 0.0,
+        "cradle_base_to_carrier_bottom_gap_mm": 0.0,
+        "cradle_base_to_lower_hub_end_gap_mm": 0.0,
+        "cradle_base_to_upper_shaft_end_gap_mm": 0.0
+      },
+      "minimum_fit_or_separation_clearance_mm": 0.3490747133,
+      "pinion_post": {
+        "bore_inradius_mm": 3.3990726352,
+        "invariant_under_carrier_rotation": true,
+        "post_radius_mm": 3.0,
+        "radial_clearance_mm": 0.3990726352
+      },
+      "wrong_tier_sun_to_neck_radial_mm": 1.0
+    },
+    "minimum_axle_radial_clearance_mm": 0.3490747133,
+    "minimum_fdm_clearance_mm": 0.3097674635,
+    "minimum_required_fdm_clearance_mm": 0.3,
+    "minimum_structural_wall_mm": 2.4,
+    "minimum_tooth_clearance_mm": 0.3097674635,
+    "rigid_body_collision_count": 0,
+    "rigid_body_pose_audit": {
+      "collision_count": 0,
+      "minimum_clearance_across_all_checked_pairs_mm": 0.3097674635,
+      "minimum_clearance_by_pair_mm": {
+        "active_pinion_to_neighbour_neck_radial_mm": 1.0,
+        "bridge_top_to_upper_sun_bottom_axial_mm": 1.2,
+        "carrier_top_to_lower_sun_bottom_axial_mm": 1.0,
+        "lower_hub_outer_to_carrier_bore_radial_mm": 0.3498679589,
+        "lower_sun_top_to_bridge_bottom_axial_mm": 1.2,
+        "meshing_tooth_boundaries_mm": 0.3097674635,
+        "pinion_post_to_pinion_bore_radial_mm": 0.3990726352,
+        "spindle_to_upper_shaft_bore_radial_mm": 0.3495413796,
+        "upper_shaft_outer_to_lower_hub_bore_radial_mm": 0.3490747133,
+        "wrong_tier_sun_to_pinion_neck_radial_mm": 1.0
+      },
+      "poses_checked": 360
+    },
+    "structural_walls": {
+      "carrier_stock_beyond_collar_mm": 3.7,
+      "lower_hub_tube_wall_mm": 2.65,
+      "pinion_neck_wall_mm": 9.6,
+      "sun_root_to_bore_wall_mm": 11.75,
+      "upper_shaft_tube_wall_mm": 2.55
+    },
+    "tooth_interference": {
+      "angle_step_deg": 1.0,
+      "clearance_search_radius_mm": 1.0,
+      "collision_count": 0,
+      "collisions": [],
+      "maximum_pose_boundary_clearance_mm": 0.3185614857,
+      "minimum_tooth_boundary_clearance_mm": 0.3097674635,
+      "model": "exact faceted sun, main-pinion, and bridge-pinion polylines in their overlapping z tiers",
+      "operating_mode": "right_locked; omega_left=2*carrier and omega_right=0",
+      "poses_checked": 360,
+      "rates_per_carrier_rad": {
+        "carrier": 1.0,
+        "left_sun": 2.0,
+        "lower_pinion": -0.25,
+        "right_sun": 0.0,
+        "upper_pinion": 2.25
+      },
+      "worst_clearance": {
+        "mesh": "lower_bridge_to_upper_bridge",
+        "pair": "pair2",
+        "pose_index": 304,
+        "theta_deg": 304.0
+      }
+    }
+  },
+  "configuration": {
+    "backlash_total_mm": 0.65,
+    "carrier_collar_radial_margin_mm": 3.7,
+    "carrier_pitch_radius_mm": 48.0,
+    "carrier_root_radius_mm": 45.5,
+    "carrier_teeth": 48,
+    "carrier_tip_radius_mm": 50.0,
+    "module_mm": 2.0,
+    "orbit_radius_mm": 36.0,
+    "pair_center_distance_mm": 32.0,
+    "pair_half_angle_deg": 26.3877999612,
+    "pair_half_angle_rad": 0.4605539917,
+    "pinion_neck_radius_mm": 13.0,
+    "planet_base_angles_rad": [
+      -0.4605539917,
+      0.4605539917,
+      2.6810386619,
+      3.6021466453
+    ],
+    "planet_pitch_radius_mm": 16.0,
+    "planet_root_radius_mm": 13.5,
+    "planet_teeth": 16,
+    "planet_tip_radius_mm": 18.0,
+    "pressure_angle_deg": 20.0,
+    "sun_pitch_radius_mm": 20.0,
+    "sun_root_radius_mm": 17.5,
+    "sun_teeth": 20,
+    "sun_tip_radius_mm": 22.0,
+    "wrong_tier_neighbour_clearance_mm": 1.0,
+    "wrong_tier_radial_clearance_mm": 1.0
+  },
+  "coordinate_note": "STL files are print-oriented with z=0 at the bed; assembly z values are carrier-local metadata",
+  "kinematics": {
+    "fixed_carrier_ratio_left_to_right": -1.0,
+    "identity": "omega_carrier = 0.5 * (omega_left + omega_right)",
+    "modes": {
+      "counter_rotating": {
+        "carrier": 0.0,
+        "left": 1.0,
+        "right": -1.0
+      },
+      "right_locked": {
+        "carrier": 1.0,
+        "left": 2.0,
+        "right": 0.0
+      },
+      "straight": {
+        "carrier": 1.0,
+        "left": 1.0,
+        "right": 1.0
+      }
+    },
+    "planet_chain": "left sun -> lower pinion -> meshing upper pinion -> right sun"
+  },
+  "mesh_timing": {
+    "left_sun_phase_rad": -0.4605539917,
+    "lower_bridge_timing_offset_deg": -7.3622000388,
+    "lower_bridge_timing_offset_rad": -0.1284946309,
+    "lower_bridge_timing_offset_unreduced_deg": -52.3622000388,
+    "lower_main_phase_rad": 2.4846891211,
+    "pair_direction_rad": 1.5707963268,
+    "right_sun_phase_rad": 0.4605539917,
+    "upper_bridge_timing_offset_deg": -3.8877999612,
+    "upper_bridge_timing_offset_rad": -0.06785491,
+    "upper_bridge_timing_offset_unreduced_deg": 63.6122000388,
+    "upper_main_phase_rad": 3.4057971044
+  },
+  "parts": {
+    "carrier": {
+      "bounds": {
+        "max_x_mm": 50.0,
+        "max_y_mm": 50.0,
+        "max_z_mm": 23.8,
+        "min_x_mm": -50.0,
+        "min_y_mm": -50.0,
+        "min_z_mm": 0.0,
+        "span_x_mm": 100.0,
+        "span_y_mm": 100.0,
+        "span_z_mm": 23.8
+      },
+      "bytes": 288484,
+      "edge_count": 8652,
+      "file": "stl/carrier_frame_ring_drive_48t.stl",
+      "metadata": {
+        "center_bore_nominal_radius_mm": 8.75,
+        "collar_contact": "intentional planar bearing contact with pinion bottom at nominal assembly",
+        "collar_radius_mm": 5.8,
+        "collar_top_z_mm": 5.0,
+        "dimensions": {
+          "base_radius_mm": 45.1052457977,
+          "outline_points": 864,
+          "pitch_diameter_mm": 96.0,
+          "pitch_radius_mm": 48.0,
+          "profile": "20 deg involute-inspired flank, symmetrically thinned for printed backlash",
+          "root_diameter_mm": 91.0,
+          "root_radius_mm": 45.5,
+          "teeth": 48,
+          "tip_diameter_mm": 100.0,
+          "tip_radius_mm": 50.0
+        },
+        "horizontal_triangulation": {
+          "bottom_cap_triangles": 928,
+          "hole_segments": 64,
+          "method": "radial hole bridging plus deterministic ear clipping",
+          "top_cap_triangles": 1192
+        },
+        "plate_thickness_mm": 4.0,
+        "post_centers_mm": [
+          [
+            32.2490309932,
+            -16.0
+          ],
+          [
+            32.2490309932,
+            16.0
+          ],
+          [
+            -32.2490309932,
+            16.0
+          ],
+          [
+            -32.2490309932,
+            -16.0
+          ]
+        ],
+        "post_radius_mm": 3.0,
+        "post_top_z_mm": 23.8,
+        "solid_note": "single exact heightfield manifold; no embedded overlapping post or collar shells"
+      },
+      "sha256": "df3e5ab5f9fde23d1dcf757d24777979719c4ccbe01755d7e769e8d1c4da4067",
+      "signed_volume_mm3": 30051.8954252208,
+      "triangles": 5768
+    },
+    "cradle": {
+      "bounds": {
+        "max_x_mm": 75.0,
+        "max_y_mm": 75.0,
+        "max_z_mm": 32.0,
+        "min_x_mm": -75.0,
+        "min_y_mm": -75.0,
+        "min_z_mm": 0.0,
+        "span_x_mm": 150.0,
+        "span_y_mm": 150.0,
+        "span_z_mm": 32.0
+      },
+      "bytes": 76884,
+      "edge_count": 2304,
+      "file": "stl/tabletop_display_cradle.stl",
+      "metadata": {
+        "base_diameter_mm": 150.0,
+        "base_radius_mm": 75.0,
+        "base_thickness_mm": 5.0,
+        "post_radius_mm": 2.5,
+        "post_top_z_mm": 32.0,
+        "solid_note": "single stepped solid-of-revolution manifold; no embedded overlapping spindle shell"
+      },
+      "sha256": "19dfc7c18bfae3cb06386cc0687562b9a744cfe974f83f9c7361622fb62886bd",
+      "signed_volume_mm3": 88871.5727605104,
+      "triangles": 1536
+    },
+    "left_sun": {
+      "bounds": {
+        "max_x_mm": 22.0,
+        "max_y_mm": 22.0,
+        "max_z_mm": 11.0,
+        "min_x_mm": -22.0,
+        "min_y_mm": -22.0,
+        "min_z_mm": 0.0,
+        "span_x_mm": 44.0,
+        "span_y_mm": 44.0,
+        "span_z_mm": 11.0
+      },
+      "bytes": 216084,
+      "edge_count": 6480,
+      "file": "stl/left_output_sun_20t.stl",
+      "metadata": {
+        "active_gear_z_bottom_mm": 5.0,
+        "active_gear_z_top_mm": 11.0,
+        "assembly_z_bottom_mm": 0.0,
+        "dimensions": {
+          "base_radius_mm": 18.7938524157,
+          "outline_points": 360,
+          "pitch_diameter_mm": 40.0,
+          "pitch_radius_mm": 20.0,
+          "profile": "20 deg involute-inspired flank, symmetrically thinned for printed backlash",
+          "root_diameter_mm": 35.0,
+          "root_radius_mm": 17.5,
+          "teeth": 20,
+          "tip_diameter_mm": 44.0,
+          "tip_radius_mm": 22.0
+        },
+        "gear_thickness_mm": 6.0,
+        "output_side": "left",
+        "print_height_mm": 11.0,
+        "stem": "hollow lower output hub",
+        "stem_outer_radius_mm": 8.4,
+        "through_bore_nominal_diameter_mm": 11.5,
+        "through_bore_nominal_radius_mm": 5.75
+      },
+      "sha256": "2d27ddd070931c3cfc56bd0e4a01145eab8b382304f3c84114c31b70775a7659",
+      "signed_volume_mm3": 7125.6844099598,
+      "triangles": 4320
+    },
+    "planet_pair1_lower": {
+      "bounds": {
+        "max_x_mm": 18.0,
+        "max_y_mm": 18.0,
+        "max_z_mm": 18.4,
+        "min_x_mm": -18.0,
+        "min_y_mm": -18.0,
+        "min_z_mm": 0.0,
+        "span_x_mm": 36.0,
+        "span_y_mm": 36.0,
+        "span_z_mm": 18.4
+      },
+      "bytes": 288084,
+      "edge_count": 8640,
+      "file": "stl/planet_pinion_pair1_lower_16t.stl",
+      "metadata": {
+        "active_lower_tier": true,
+        "active_upper_tier": false,
+        "assembly_z_bottom_mm": 5.0,
+        "bore_nominal_diameter_mm": 6.8,
+        "bore_nominal_radius_mm": 3.4,
+        "bridge_timing_offset_deg": -7.3622000388,
+        "bridge_timing_offset_rad": -0.1284946309,
+        "dimensions": {
+          "base_radius_mm": 15.0350819326,
+          "outline_points": 288,
+          "pitch_diameter_mm": 32.0,
+          "pitch_radius_mm": 16.0,
+          "profile": "20 deg involute-inspired flank, symmetrically thinned for printed backlash",
+          "root_diameter_mm": 27.0,
+          "root_radius_mm": 13.5,
+          "teeth": 16,
+          "tip_diameter_mm": 36.0,
+          "tip_radius_mm": 18.0
+        },
+        "kind": "lower",
+        "neck_radius_mm": 13.0,
+        "pair": 1,
+        "print_height_mm": 18.4,
+        "section_count": 4
+      },
+      "sha256": "3f54c62ee4daa9a8dec0860caa66eeeb280cdb23f751cca8872e421df0150322",
+      "signed_volume_mm3": 11309.0015290132,
+      "triangles": 5760
+    },
+    "planet_pair1_upper": {
+      "bounds": {
+        "max_x_mm": 18.0,
+        "max_y_mm": 18.0,
+        "max_z_mm": 18.4,
+        "min_x_mm": -18.0,
+        "min_y_mm": -18.0,
+        "min_z_mm": 0.0,
+        "span_x_mm": 36.0,
+        "span_y_mm": 36.0,
+        "span_z_mm": 18.4
+      },
+      "bytes": 288084,
+      "edge_count": 8640,
+      "file": "stl/planet_pinion_pair1_upper_16t.stl",
+      "metadata": {
+        "active_lower_tier": false,
+        "active_upper_tier": true,
+        "assembly_z_bottom_mm": 5.0,
+        "bore_nominal_diameter_mm": 6.8,
+        "bore_nominal_radius_mm": 3.4,
+        "bridge_timing_offset_deg": -3.8877999612,
+        "bridge_timing_offset_rad": -0.06785491,
+        "dimensions": {
+          "base_radius_mm": 15.0350819326,
+          "outline_points": 288,
+          "pitch_diameter_mm": 32.0,
+          "pitch_radius_mm": 16.0,
+          "profile": "20 deg involute-inspired flank, symmetrically thinned for printed backlash",
+          "root_diameter_mm": 27.0,
+          "root_radius_mm": 13.5,
+          "teeth": 16,
+          "tip_diameter_mm": 36.0,
+          "tip_radius_mm": 18.0
+        },
+        "kind": "upper",
+        "neck_radius_mm": 13.0,
+        "pair": 1,
+        "print_height_mm": 18.4,
+        "section_count": 4
+      },
+      "sha256": "669c56c20272704989f9b6d307bd410493a7a2f5e98712a6984d2f8fb7a26cc5",
+      "signed_volume_mm3": 11309.0015290131,
+      "triangles": 5760
+    },
+    "planet_pair2_lower": {
+      "bounds": {
+        "max_x_mm": 18.0,
+        "max_y_mm": 18.0,
+        "max_z_mm": 18.4,
+        "min_x_mm": -18.0,
+        "min_y_mm": -18.0,
+        "min_z_mm": 0.0,
+        "span_x_mm": 36.0,
+        "span_y_mm": 36.0,
+        "span_z_mm": 18.4
+      },
+      "bytes": 288084,
+      "edge_count": 8640,
+      "file": "stl/planet_pinion_pair2_lower_16t.stl",
+      "metadata": {
+        "active_lower_tier": true,
+        "active_upper_tier": false,
+        "assembly_z_bottom_mm": 5.0,
+        "bore_nominal_diameter_mm": 6.8,
+        "bore_nominal_radius_mm": 3.4,
+        "bridge_timing_offset_deg": -7.3622000388,
+        "bridge_timing_offset_rad": -0.1284946309,
+        "dimensions": {
+          "base_radius_mm": 15.0350819326,
+          "outline_points": 288,
+          "pitch_diameter_mm": 32.0,
+          "pitch_radius_mm": 16.0,
+          "profile": "20 deg involute-inspired flank, symmetrically thinned for printed backlash",
+          "root_diameter_mm": 27.0,
+          "root_radius_mm": 13.5,
+          "teeth": 16,
+          "tip_diameter_mm": 36.0,
+          "tip_radius_mm": 18.0
+        },
+        "kind": "lower",
+        "mirrored_copy_of": "planet_pair1_lower",
+        "neck_radius_mm": 13.0,
+        "pair": 2,
+        "print_height_mm": 18.4,
+        "section_count": 4
+      },
+      "sha256": "1fba9347f4f13712685535d0c150a6c216f9a7b0996c797f04e6f797c6da35a5",
+      "signed_volume_mm3": 11309.0015290132,
+      "triangles": 5760
+    },
+    "planet_pair2_upper": {
+      "bounds": {
+        "max_x_mm": 18.0,
+        "max_y_mm": 18.0,
+        "max_z_mm": 18.4,
+        "min_x_mm": -18.0,
+        "min_y_mm": -18.0,
+        "min_z_mm": 0.0,
+        "span_x_mm": 36.0,
+        "span_y_mm": 36.0,
+        "span_z_mm": 18.4
+      },
+      "bytes": 288084,
+      "edge_count": 8640,
+      "file": "stl/planet_pinion_pair2_upper_16t.stl",
+      "metadata": {
+        "active_lower_tier": false,
+        "active_upper_tier": true,
+        "assembly_z_bottom_mm": 5.0,
+        "bore_nominal_diameter_mm": 6.8,
+        "bore_nominal_radius_mm": 3.4,
+        "bridge_timing_offset_deg": -3.8877999612,
+        "bridge_timing_offset_rad": -0.06785491,
+        "dimensions": {
+          "base_radius_mm": 15.0350819326,
+          "outline_points": 288,
+          "pitch_diameter_mm": 32.0,
+          "pitch_radius_mm": 16.0,
+          "profile": "20 deg involute-inspired flank, symmetrically thinned for printed backlash",
+          "root_diameter_mm": 27.0,
+          "root_radius_mm": 13.5,
+          "teeth": 16,
+          "tip_diameter_mm": 36.0,
+          "tip_radius_mm": 18.0
+        },
+        "kind": "upper",
+        "mirrored_copy_of": "planet_pair1_upper",
+        "neck_radius_mm": 13.0,
+        "pair": 2,
+        "print_height_mm": 18.4,
+        "section_count": 4
+      },
+      "sha256": "fa84f0885219506cc7548a4a735e652ae08c5ec90e26c902fadbb8ad3c27d3cb",
+      "signed_volume_mm3": 11309.0015290131,
+      "triangles": 5760
+    },
+    "right_sun": {
+      "bounds": {
+        "max_x_mm": 22.0,
+        "max_y_mm": 22.0,
+        "max_z_mm": 23.4,
+        "min_x_mm": -22.0,
+        "min_y_mm": -22.0,
+        "min_z_mm": 0.0,
+        "span_x_mm": 44.0,
+        "span_y_mm": 44.0,
+        "span_z_mm": 23.4
+      },
+      "bytes": 216084,
+      "edge_count": 6480,
+      "file": "stl/right_output_sun_20t.stl",
+      "metadata": {
+        "active_gear_z_bottom_mm": 17.4,
+        "active_gear_z_top_mm": 23.4,
+        "assembly_z_bottom_mm": 0.0,
+        "dimensions": {
+          "base_radius_mm": 18.7938524157,
+          "outline_points": 360,
+          "pitch_diameter_mm": 40.0,
+          "pitch_radius_mm": 20.0,
+          "profile": "20 deg involute-inspired flank, symmetrically thinned for printed backlash",
+          "root_diameter_mm": 35.0,
+          "root_radius_mm": 17.5,
+          "teeth": 20,
+          "tip_diameter_mm": 44.0,
+          "tip_radius_mm": 22.0
+        },
+        "gear_thickness_mm": 6.0,
+        "output_side": "right",
+        "print_height_mm": 23.4,
+        "stem": "hollow upper output shaft",
+        "stem_outer_radius_mm": 5.4,
+        "through_bore_nominal_diameter_mm": 5.7,
+        "through_bore_nominal_radius_mm": 2.85
+      },
+      "sha256": "71f81796ba7b8951dc98f7fb0ec496db23c052e4d79eda7576f9cb4f40c427a6",
+      "signed_volume_mm3": 8156.6529234242,
+      "triangles": 4320
+    }
+  },
+  "schema": "spurdifflab.dimensions.v1",
+  "units": "mm"
+}
