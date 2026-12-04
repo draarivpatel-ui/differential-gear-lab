@@ -34,7 +34,7 @@ Open `index.html` directly in a browser. It does not need a server.
 Optional parametric regeneration example:
 
 ```bash
-python3 cad/generate_differential.py --module 2.0 --backlash 0.65 --sun-teeth 20 --planet-teeth 16 --carrier-teeth 48
+python3 cad/generate_differential.py --module 2.0 --backlash 0.75 --sun-teeth 20 --planet-teeth 16 --carrier-teeth 48
 ```
 
 The generator enforces the design limits during generation. Unsafe parameter combinations fail rather than writing questionable STL files.
@@ -108,7 +108,7 @@ The canonical demonstrations are:
 
 Default design constraints:
 
-- minimum intended FDM clearance: **0.30 mm**;
+- minimum intended FDM clearance: **0.35 mm**;
 - minimum structural wall/stock: **2.4 mm**;
 - maximum print footprint: **180 × 180 mm**;
 - backlash-thinned involute-inspired spur teeth;
@@ -118,8 +118,8 @@ The default generated audit currently reports:
 
 - 360 carrier poses checked at 1° intervals in right-output-locked operation;
 - zero rigid-body collisions;
-- minimum meshing-tooth boundary clearance of approximately 0.310 mm;
-- minimum axle/spindle radial clearance of approximately 0.350 mm;
+- minimum meshing-tooth boundary clearance of approximately 0.356 mm;
+- minimum axle/spindle radial clearance of 0.360 mm in the compensated faceted bores;
 - all structural wall checks above 2.4 mm.
 
 The audit is deliberately conservative in the sense that the faceted polylines written into the STL are the same polylines checked for interference. Intentional planar bearing contact is labeled separately in `dimensions.json` rather than silently treated as clearance.

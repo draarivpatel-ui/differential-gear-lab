@@ -75,7 +75,7 @@ The two duplicate pinion pairs are 180° apart for visual balance. They are not 
 
 - Binary STLs are generated locally and validated as watertight manifold-edge meshes with positive signed volume.
 - Every generated part fits within a 180 × 180 mm print-bed footprint.
-- The generator enforces at least 0.30 mm nominal FDM clearance and at least 2.4 mm structural stock in its checked features.
+- The generator enforces at least 0.35 mm audited one-sided FDM clearance and at least 2.4 mm structural stock in its checked features.
 - The 360-pose audit reports zero rigid-body collisions for the default faceted design.
 - Exact rational tests report zero residual for `omega_carrier - 0.5 * (omega_left + omega_right)` in all canonical modes.
 - The interactive HTML file has no external dependencies and can operate from a local file.

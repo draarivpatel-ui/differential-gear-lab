@@ -26,7 +26,7 @@ EPS = 1.0e-12
 
 # Default printable design family.
 DEFAULT_MODULE_MM = 2.0
-DEFAULT_BACKLASH_TOTAL_MM = 0.65
+DEFAULT_BACKLASH_TOTAL_MM = 0.75
 DEFAULT_SUN_TEETH = 20
 DEFAULT_PLANET_TEETH = 16
 DEFAULT_CARRIER_TEETH = 48
@@ -42,7 +42,7 @@ ROOT_SEGMENTS = 2
 # Required print/design limits.
 BED_LIMIT_X_MM = 180.0
 BED_LIMIT_Y_MM = 180.0
-MIN_FDM_CLEARANCE_MM = 0.30
+MIN_FDM_CLEARANCE_MM = 0.35
 MIN_STRUCTURAL_WALL_MM = 2.4
 
 # Moving-stack z dimensions in the carrier-local assembly frame.
@@ -70,12 +70,13 @@ PINION_POST_TOP_Z_MM = PINION_TOP_Z_MM + 0.4
 # Nested printed coaxial output-shaft dimensions.  The fixed cradle spindle
 # runs inside the upper-output tube; that tube runs inside the lower-output
 # hub; and the lower hub passes through the carrier bore.  Each nominal radial
-# gap is at least 0.35 mm before polygon-inradius verification.
-UPPER_SHAFT_BORE_RADIUS_MM = 2.85
+# gap is at least 0.36 mm before polygon-inradius verification, so the
+# audited faceted fit clears the 0.35 mm floor with a small numerical margin.
+UPPER_SHAFT_BORE_RADIUS_MM = 2.86
 UPPER_SHAFT_OUTER_RADIUS_MM = 5.4
-LOWER_SUN_BORE_RADIUS_MM = 5.75
+LOWER_SUN_BORE_RADIUS_MM = 5.76
 LOWER_HUB_OUTER_RADIUS_MM = 8.4
-CARRIER_CENTER_BORE_RADIUS_MM = 8.75
+CARRIER_CENTER_BORE_RADIUS_MM = 8.76
 CRADLE_POST_RADIUS_MM = 2.5
 CRADLE_BASE_RADIUS_MM = 75.0
 CRADLE_BASE_THICKNESS_MM = 5.0
@@ -112,8 +113,8 @@ def make_config(module_mm=DEFAULT_MODULE_MM,
     carrier_teeth = int(carrier_teeth)
     if module_mm <= 0.0:
         raise ValueError('module must be positive')
-    if backlash_mm < MIN_FDM_CLEARANCE_MM:
-        raise ValueError('total tooth backlash must be at least the FDM clearance limit')
+    if backlash_mm < 2.0 * MIN_FDM_CLEARANCE_MM:
+        raise ValueError('total tooth backlash must be at least twice the one-sided FDM clearance limit')
     if sun_teeth < 12 or planet_teeth < 10 or carrier_teeth < 24:
         raise ValueError('tooth counts are too small for this printable demonstration gear family')
     if sun_teeth % 2 or planet_teeth % 2:
@@ -472,6 +473,12 @@ def centered_circle_loop(center, radius, segments, ccw=True, start_angle=0.0):
     return result
 
 
+def compensated_centered_circle_loop(center, ideal_radius, segments, ccw=True, start_angle=0.0):
+    """Regular faceted bore loop whose side flats are tangent to ideal_radius."""
+    construction_radius = ideal_radius / math.cos(math.pi / segments)
+    return centered_circle_loop(center, construction_radius, segments, ccw=ccw, start_angle=start_angle)
+
+
 def angular_difference(a, b):
     return (a - b + math.pi) % TAU - math.pi
 
@@ -609,6 +616,29 @@ def loop_radius_at_angles(radius, angles):
     return [polar(radius, angle) for angle in angles]
 
 
+def circular_inradius_scale(angles):
+    """Scale factor making the worst chord of a same-radius angular loop exact.
+
+    Vertices in the fabricated faceted bore sit on the scaled construction
+    circle, while the chord flats are tangent to the ideal radius.  The angle
+    lists are monotonic but not uniformly spaced because they are shared with
+    the exact gear outlines.
+    """
+    if len(angles) < 3:
+        raise ValueError('a circular faceted loop needs at least three angles')
+    steps = [angles[index + 1] - angles[index] for index in range(len(angles) - 1)]
+    steps.append(angles[0] + TAU - angles[-1])
+    max_step = max(steps)
+    if min(steps) <= 0.0 or max_step >= math.pi:
+        raise ValueError('angular loop is not monotonic or is too sparse for inradius compensation')
+    return 1.0 / math.cos(max_step / 2.0)
+
+
+def compensated_loop_radius_at_angles(ideal_radius, angles):
+    """Faceted bore loop whose minimum inradius equals ideal_radius."""
+    return loop_radius_at_angles(ideal_radius * circular_inradius_scale(angles), angles)
+
+
 def loop_min_max_radius(loop):
     radii = [math.hypot(x, y) for x, y in loop]
     return min(radii), max(radii)
@@ -625,7 +655,7 @@ def stepped_annular_mesh(sections, bore_radius_mm, angles):
     if len(sections) < 2:
         raise ValueError('stepped mesh requires at least two sections')
     triangles = []
-    bore_loop = loop_radius_at_angles(bore_radius_mm, angles)
+    bore_loop = compensated_loop_radius_at_angles(bore_radius_mm, angles)
     z_min = sections[0][0]
     z_max = sections[-1][1]
 
@@ -905,7 +935,7 @@ def build_carrier_mesh(config):
         for angle in config['planet_base_angles_rad']
     ]
 
-    center_loop_cw = centered_circle_loop(
+    center_loop_cw = compensated_centered_circle_loop(
         (0.0, 0.0), CARRIER_CENTER_BORE_RADIUS_MM, hole_segments, ccw=False
     )
     center_spec = {
@@ -945,7 +975,7 @@ def build_carrier_mesh(config):
     add_triangulated_horizontal_surface(triangles, top_triangles, CARRIER_PLATE_THICKNESS_MM, normal_up=True)
     add_outer_wall(triangles, outer, 0.0, CARRIER_PLATE_THICKNESS_MM)
 
-    center_loop_ccw = centered_circle_loop(
+    center_loop_ccw = compensated_centered_circle_loop(
         (0.0, 0.0), CARRIER_CENTER_BORE_RADIUS_MM, hole_segments, ccw=True
     )
     add_inner_wall(triangles, center_loop_ccw, 0.0, CARRIER_PLATE_THICKNESS_MM)
@@ -1258,17 +1288,19 @@ def tooth_collision_audit(config, poses=360, planet_scale=1.0):
 
 def fit_clearance_audit(config):
     _planet, planet_angles, _planet_dims = planet_outline(config)
-    pinion_bore = loop_radius_at_angles(PINION_BORE_RADIUS_MM, planet_angles)
+    pinion_bore = compensated_loop_radius_at_angles(PINION_BORE_RADIUS_MM, planet_angles)
     pinion_bore_inradius = minimum_inradius(pinion_bore)
 
     _sun, sun_angles, _sun_dims = sun_outline(config)
-    upper_shaft_bore = loop_radius_at_angles(UPPER_SHAFT_BORE_RADIUS_MM, sun_angles)
-    lower_hub_bore = loop_radius_at_angles(LOWER_SUN_BORE_RADIUS_MM, sun_angles)
+    upper_shaft_bore = compensated_loop_radius_at_angles(UPPER_SHAFT_BORE_RADIUS_MM, sun_angles)
+    lower_hub_bore = compensated_loop_radius_at_angles(LOWER_SUN_BORE_RADIUS_MM, sun_angles)
     upper_shaft_bore_inradius = minimum_inradius(upper_shaft_bore)
     lower_hub_bore_inradius = minimum_inradius(lower_hub_bore)
 
-    _carrier, carrier_angles, _carrier_dims = carrier_outline(config)
-    carrier_bore = loop_radius_at_angles(CARRIER_CENTER_BORE_RADIUS_MM, carrier_angles)
+    # The carrier center bore is the same compensated 64-sided hole written
+    # into the carrier mesh; do not substitute the much denser tooth-outline
+    # angular samples here, or the audit would overstate the fabricated fit.
+    carrier_bore = compensated_centered_circle_loop((0.0, 0.0), CARRIER_CENTER_BORE_RADIUS_MM, 64, ccw=True)
     carrier_bore_inradius = minimum_inradius(carrier_bore)
 
     pinion_post_radial = pinion_bore_inradius - PINION_POST_RADIUS_MM

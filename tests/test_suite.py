@@ -240,7 +240,7 @@ class GeometryAndCollisionTests(unittest.TestCase):
         cls.config = gen.make_config()
         cls.audit = gen.full_audit(cls.config, poses=360)
 
-    def test_360_pose_collision_audit_is_zero_and_meets_0_30mm_clearance(self):
+    def test_360_pose_collision_audit_is_zero_and_meets_0_35mm_clearance(self):
         audit = self.audit
         tooth = audit['tooth_interference']
         self.assertEqual(360, tooth['poses_checked'])
@@ -248,9 +248,9 @@ class GeometryAndCollisionTests(unittest.TestCase):
         self.assertEqual(0, tooth['collision_count'])
         self.assertEqual([], tooth['collisions'])
         self.assertEqual(0, audit['rigid_body_collision_count'])
-        self.assertGreaterEqual(audit['minimum_tooth_clearance_mm'], 0.30)
-        self.assertGreaterEqual(audit['minimum_axle_radial_clearance_mm'], 0.30)
-        self.assertGreaterEqual(audit['minimum_fdm_clearance_mm'], 0.30)
+        self.assertGreaterEqual(audit['minimum_tooth_clearance_mm'], 0.35)
+        self.assertGreaterEqual(audit['minimum_axle_radial_clearance_mm'], 0.35)
+        self.assertGreaterEqual(audit['minimum_fdm_clearance_mm'], 0.35)
         self.assertLess(audit['minimum_fdm_clearance_mm'], 0.50)
 
     def test_every_named_rigid_body_clearance_pair_meets_fdm_limit(self):
@@ -269,10 +269,10 @@ class GeometryAndCollisionTests(unittest.TestCase):
         }
         self.assertEqual(expected_keys, set(pairs))
         for key, value in pairs.items():
-            self.assertGreaterEqual(value, 0.30, key)
+            self.assertGreaterEqual(value, 0.35, key)
         self.assertGreaterEqual(
             self.audit['rigid_body_pose_audit']['minimum_clearance_across_all_checked_pairs_mm'],
-            0.30,
+            0.35,
         )
 
     def test_structural_wall_limits_are_enforced(self):
@@ -293,7 +293,7 @@ class GeometryAndCollisionTests(unittest.TestCase):
         self.assertGreaterEqual(upper_overlap, 5.0)
         axial = self.audit['fits']['axial_separations']
         for value in axial.values():
-            self.assertGreaterEqual(value, 0.30)
+            self.assertGreaterEqual(value, 0.35)
         self.assertEqual(0.0, self.audit['fits']['intentional_bearing_contacts']['carrier_collar_to_pinion_bottom_gap_mm'])
 
     def test_collision_positive_control_is_not_vacuous(self):
@@ -321,12 +321,25 @@ class GeometryAndCollisionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             gen.make_config(backlash_mm=0.20)
         with self.assertRaises(ValueError):
+            gen.make_config(backlash_mm=0.65)
+        with self.assertRaises(ValueError):
             gen.make_config(module_mm=0.0)
         with self.assertRaises(ValueError):
             gen.make_config(sun_teeth=19, planet_teeth=16)
-        valid = gen.make_config(module_mm=1.8, backlash_mm=0.65, sun_teeth=22, planet_teeth=18, carrier_teeth=56)
+        valid = gen.make_config(module_mm=1.8, backlash_mm=0.75, sun_teeth=22, planet_teeth=18, carrier_teeth=56)
         self.assertEqual(22, valid['sun_teeth'])
-        self.assertGreaterEqual(valid['wrong_tier_radial_clearance_mm'], 0.30)
+        self.assertGreaterEqual(valid['wrong_tier_radial_clearance_mm'], 0.35)
+
+    def test_fabricated_faceted_bores_clear_0_35mm_after_inradius_compensation(self):
+        fits = self.audit['fits']
+        coax = fits['coaxial_shaft_stack']
+        self.assertAlmostEqual(0.4, fits['pinion_post']['radial_clearance_mm'], places=9)
+        self.assertAlmostEqual(0.36, coax['spindle_to_upper_shaft_bore_radial_mm'], places=9)
+        self.assertAlmostEqual(0.36, coax['upper_shaft_outer_to_lower_hub_bore_radial_mm'], places=9)
+        self.assertAlmostEqual(0.36, coax['lower_hub_outer_to_carrier_bore_radial_mm'], places=9)
+        self.assertAlmostEqual(2.86, coax['upper_shaft_bore_inradius_mm'], places=9)
+        self.assertAlmostEqual(5.76, coax['lower_hub_bore_inradius_mm'], places=9)
+        self.assertAlmostEqual(8.76, coax['carrier_bore_inradius_mm'], places=9)
 
     def test_mesh_phasing_is_documented_and_small_after_pitch_reduction(self):
         phases = gen.mesh_reference_phases(self.config)
@@ -412,7 +425,7 @@ class BinaryStlTests(unittest.TestCase):
         audit = self.manifest['audit']
         self.assertEqual(360, audit['tooth_interference']['poses_checked'])
         self.assertEqual(0, audit['rigid_body_collision_count'])
-        self.assertGreaterEqual(audit['minimum_fdm_clearance_mm'], 0.30)
+        self.assertGreaterEqual(audit['minimum_fdm_clearance_mm'], 0.35)
         self.assertEqual('omega_carrier = 0.5 * (omega_left + omega_right)', self.manifest['kinematics']['identity'])
 
     def test_regeneration_is_byte_for_byte_deterministic(self):

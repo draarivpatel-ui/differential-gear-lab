@@ -20,14 +20,14 @@
         "lower_sun_top_to_bridge_bottom_mm": 1.2
       },
       "coaxial_shaft_stack": {
-        "carrier_bore_inradius_mm": 8.7498679589,
+        "carrier_bore_inradius_mm": 8.76,
         "invariant_under_carrier_rotation": true,
-        "lower_hub_bore_inradius_mm": 5.7490747133,
-        "lower_hub_outer_to_carrier_bore_radial_mm": 0.3498679589,
-        "minimum_coaxial_radial_clearance_mm": 0.3490747133,
-        "spindle_to_upper_shaft_bore_radial_mm": 0.3495413796,
-        "upper_shaft_bore_inradius_mm": 2.8495413796,
-        "upper_shaft_outer_to_lower_hub_bore_radial_mm": 0.3490747133
+        "lower_hub_bore_inradius_mm": 5.76,
+        "lower_hub_outer_to_carrier_bore_radial_mm": 0.36,
+        "minimum_coaxial_radial_clearance_mm": 0.36,
+        "spindle_to_upper_shaft_bore_radial_mm": 0.36,
+        "upper_shaft_bore_inradius_mm": 2.86,
+        "upper_shaft_outer_to_lower_hub_bore_radial_mm": 0.36
       },
       "intentional_bearing_contacts": {
         "carrier_collar_to_pinion_bottom_gap_mm": 0.0,
@@ -35,52 +35,52 @@
         "cradle_base_to_lower_hub_end_gap_mm": 0.0,
         "cradle_base_to_upper_shaft_end_gap_mm": 0.0
       },
-      "minimum_fit_or_separation_clearance_mm": 0.3490747133,
+      "minimum_fit_or_separation_clearance_mm": 0.36,
       "pinion_post": {
-        "bore_inradius_mm": 3.3990726352,
+        "bore_inradius_mm": 3.4,
         "invariant_under_carrier_rotation": true,
         "post_radius_mm": 3.0,
-        "radial_clearance_mm": 0.3990726352
+        "radial_clearance_mm": 0.4
       },
       "wrong_tier_sun_to_neck_radial_mm": 1.0
     },
-    "minimum_axle_radial_clearance_mm": 0.3490747133,
-    "minimum_fdm_clearance_mm": 0.3097674635,
-    "minimum_required_fdm_clearance_mm": 0.3,
+    "minimum_axle_radial_clearance_mm": 0.36,
+    "minimum_fdm_clearance_mm": 0.3558985982,
+    "minimum_required_fdm_clearance_mm": 0.35,
     "minimum_structural_wall_mm": 2.4,
-    "minimum_tooth_clearance_mm": 0.3097674635,
+    "minimum_tooth_clearance_mm": 0.3558985982,
     "rigid_body_collision_count": 0,
     "rigid_body_pose_audit": {
       "collision_count": 0,
-      "minimum_clearance_across_all_checked_pairs_mm": 0.3097674635,
+      "minimum_clearance_across_all_checked_pairs_mm": 0.3558985982,
       "minimum_clearance_by_pair_mm": {
         "active_pinion_to_neighbour_neck_radial_mm": 1.0,
         "bridge_top_to_upper_sun_bottom_axial_mm": 1.2,
         "carrier_top_to_lower_sun_bottom_axial_mm": 1.0,
-        "lower_hub_outer_to_carrier_bore_radial_mm": 0.3498679589,
+        "lower_hub_outer_to_carrier_bore_radial_mm": 0.36,
         "lower_sun_top_to_bridge_bottom_axial_mm": 1.2,
-        "meshing_tooth_boundaries_mm": 0.3097674635,
-        "pinion_post_to_pinion_bore_radial_mm": 0.3990726352,
-        "spindle_to_upper_shaft_bore_radial_mm": 0.3495413796,
-        "upper_shaft_outer_to_lower_hub_bore_radial_mm": 0.3490747133,
+        "meshing_tooth_boundaries_mm": 0.3558985982,
+        "pinion_post_to_pinion_bore_radial_mm": 0.4,
+        "spindle_to_upper_shaft_bore_radial_mm": 0.36,
+        "upper_shaft_outer_to_lower_hub_bore_radial_mm": 0.36,
         "wrong_tier_sun_to_pinion_neck_radial_mm": 1.0
       },
       "poses_checked": 360
     },
     "structural_walls": {
       "carrier_stock_beyond_collar_mm": 3.7,
-      "lower_hub_tube_wall_mm": 2.65,
+      "lower_hub_tube_wall_mm": 2.64,
       "pinion_neck_wall_mm": 9.6,
-      "sun_root_to_bore_wall_mm": 11.75,
-      "upper_shaft_tube_wall_mm": 2.55
+      "sun_root_to_bore_wall_mm": 11.74,
+      "upper_shaft_tube_wall_mm": 2.54
     },
     "tooth_interference": {
       "angle_step_deg": 1.0,
       "clearance_search_radius_mm": 1.0,
       "collision_count": 0,
       "collisions": [],
-      "maximum_pose_boundary_clearance_mm": 0.3185614857,
-      "minimum_tooth_boundary_clearance_mm": 0.3097674635,
+      "maximum_pose_boundary_clearance_mm": 0.3653841938,
+      "minimum_tooth_boundary_clearance_mm": 0.3558985982,
       "model": "exact faceted sun, main-pinion, and bridge-pinion polylines in their overlapping z tiers",
       "operating_mode": "right_locked; omega_left=2*carrier and omega_right=0",
       "poses_checked": 360,
@@ -100,7 +100,7 @@
     }
   },
   "configuration": {
-    "backlash_total_mm": 0.65,
+    "backlash_total_mm": 0.75,
     "carrier_collar_radial_margin_mm": 3.7,
     "carrier_pitch_radius_mm": 48.0,
     "carrier_root_radius_mm": 45.5,
@@ -183,7 +183,7 @@
       "edge_count": 8652,
       "file": "stl/carrier_frame_ring_drive_48t.stl",
       "metadata": {
-        "center_bore_nominal_radius_mm": 8.75,
+        "center_bore_nominal_radius_mm": 8.76,
         "collar_contact": "intentional planar bearing contact with pinion bottom at nominal assembly",
         "collar_radius_mm": 5.8,
         "collar_top_z_mm": 5.0,
@@ -228,8 +228,8 @@
         "post_top_z_mm": 23.8,
         "solid_note": "single exact heightfield manifold; no embedded overlapping post or collar shells"
       },
-      "sha256": "df3e5ab5f9fde23d1dcf757d24777979719c4ccbe01755d7e769e8d1c4da4067",
-      "signed_volume_mm3": 30051.8954252208,
+      "sha256": "09ee2f865fdcab0eeb0d30fbcdbb1bcccf0506f6ae966990ac64a749994e5d9c",
+      "signed_volume_mm3": 30004.3915709166,
       "triangles": 5768
     },
     "cradle": {
@@ -295,11 +295,11 @@
         "print_height_mm": 11.0,
         "stem": "hollow lower output hub",
         "stem_outer_radius_mm": 8.4,
-        "through_bore_nominal_diameter_mm": 11.5,
-        "through_bore_nominal_radius_mm": 5.75
+        "through_bore_nominal_diameter_mm": 11.52,
+        "through_bore_nominal_radius_mm": 5.76
       },
-      "sha256": "2d27ddd070931c3cfc56bd0e4a01145eab8b382304f3c84114c31b70775a7659",
-      "signed_volume_mm3": 7125.6844099598,
+      "sha256": "88af3fe8d43a40f0aec5df22be468ecc7252e49621d3c5594e414d251564273b",
+      "signed_volume_mm3": 7094.6376058233,
       "triangles": 4320
     },
     "planet_pair1_lower": {
@@ -343,8 +343,8 @@
         "print_height_mm": 18.4,
         "section_count": 4
       },
-      "sha256": "3f54c62ee4daa9a8dec0860caa66eeeb280cdb23f751cca8872e421df0150322",
-      "signed_volume_mm3": 11309.0015290132,
+      "sha256": "c691268e6e8e827dfaff466a5114eae2a84e5950a87909a93168aa6a49844e68",
+      "signed_volume_mm3": 11273.1125514049,
       "triangles": 5760
     },
     "planet_pair1_upper": {
@@ -388,8 +388,8 @@
         "print_height_mm": 18.4,
         "section_count": 4
       },
-      "sha256": "669c56c20272704989f9b6d307bd410493a7a2f5e98712a6984d2f8fb7a26cc5",
-      "signed_volume_mm3": 11309.0015290131,
+      "sha256": "7fa536935220d6291f634a6b6fbde745bbf5ba27e2bb6e7a7164b6a92b638f08",
+      "signed_volume_mm3": 11273.112551405,
       "triangles": 5760
     },
     "planet_pair2_lower": {
@@ -434,8 +434,8 @@
         "print_height_mm": 18.4,
         "section_count": 4
       },
-      "sha256": "1fba9347f4f13712685535d0c150a6c216f9a7b0996c797f04e6f797c6da35a5",
-      "signed_volume_mm3": 11309.0015290132,
+      "sha256": "900a92f31c5d54bd64bc04473c5a9244a119a2ffa6805920f6585f1d66a61d9b",
+      "signed_volume_mm3": 11273.1125514049,
       "triangles": 5760
     },
     "planet_pair2_upper": {
@@ -480,8 +480,8 @@
         "print_height_mm": 18.4,
         "section_count": 4
       },
-      "sha256": "fa84f0885219506cc7548a4a735e652ae08c5ec90e26c902fadbb8ad3c27d3cb",
-      "signed_volume_mm3": 11309.0015290131,
+      "sha256": "3be4147f3a7a95e2480940beb86d260e3310ceaac948a9b0375f23a4728c0342",
+      "signed_volume_mm3": 11273.112551405,
       "triangles": 5760
     },
     "right_sun": {
@@ -520,11 +520,11 @@
         "print_height_mm": 23.4,
         "stem": "hollow upper output shaft",
         "stem_outer_radius_mm": 5.4,
-        "through_bore_nominal_diameter_mm": 5.7,
-        "through_bore_nominal_radius_mm": 2.85
+        "through_bore_nominal_diameter_mm": 5.72,
+        "through_bore_nominal_radius_mm": 2.86
       },
-      "sha256": "71f81796ba7b8951dc98f7fb0ec496db23c052e4d79eda7576f9cb4f40c427a6",
-      "signed_volume_mm3": 8156.6529234242,
+      "sha256": "9f1d400ecba422ec380eb200b09707a0ad747c07cb87d1df167f096753934180",
+      "signed_volume_mm3": 8125.5629348484,
       "triangles": 4320
     }
   },
