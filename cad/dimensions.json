@@ -1,23 +1,23 @@
 {
   "assembly_z_mm": {
-    "bridge_bottom": 12.2,
-    "bridge_top": 16.2,
+    "bridge_bottom": 16.5,
+    "bridge_top": 20.5,
     "carrier_plate_bottom": 0.0,
     "carrier_plate_top": 4.0,
     "lower_sun_bottom": 5.0,
     "lower_sun_top": 11.0,
     "pinion_bottom": 5.0,
-    "pinion_top": 23.4,
-    "upper_sun_bottom": 17.4,
-    "upper_sun_top": 23.4
+    "pinion_top": 32.0,
+    "upper_sun_bottom": 26.0,
+    "upper_sun_top": 32.0
   },
   "audit": {
     "fits": {
       "active_pinion_to_neighbour_neck_radial_mm": 1.0,
       "axial_separations": {
-        "bridge_top_to_upper_sun_bottom_mm": 1.2,
+        "bridge_top_to_upper_sun_bottom_mm": 5.5,
         "carrier_top_to_lower_sun_bottom_mm": 1.0,
-        "lower_sun_top_to_bridge_bottom_mm": 1.2
+        "lower_sun_top_to_bridge_bottom_mm": 5.5
       },
       "coaxial_shaft_stack": {
         "carrier_bore_inradius_mm": 8.76,
@@ -55,10 +55,10 @@
       "minimum_clearance_across_all_checked_pairs_mm": 0.3558985982,
       "minimum_clearance_by_pair_mm": {
         "active_pinion_to_neighbour_neck_radial_mm": 1.0,
-        "bridge_top_to_upper_sun_bottom_axial_mm": 1.2,
+        "bridge_top_to_upper_sun_bottom_axial_mm": 5.5,
         "carrier_top_to_lower_sun_bottom_axial_mm": 1.0,
         "lower_hub_outer_to_carrier_bore_radial_mm": 0.36,
-        "lower_sun_top_to_bridge_bottom_axial_mm": 1.2,
+        "lower_sun_top_to_bridge_bottom_axial_mm": 5.5,
         "meshing_tooth_boundaries_mm": 0.3558985982,
         "pinion_post_to_pinion_bore_radial_mm": 0.4,
         "spindle_to_upper_shaft_bore_radial_mm": 0.36,
@@ -112,6 +112,9 @@
     "pair_half_angle_deg": 26.3877999612,
     "pair_half_angle_rad": 0.4605539917,
     "pinion_neck_radius_mm": 13.0,
+    "pinion_support_free_taper_mm": 5.5,
+    "pinion_taper_max_radial_run_mm": 5.0,
+    "pinion_taper_steepest_deg": 42.2736890061,
     "planet_base_angles_rad": [
       -0.4605539917,
       0.4605539917,
@@ -130,7 +133,7 @@
     "wrong_tier_neighbour_clearance_mm": 1.0,
     "wrong_tier_radial_clearance_mm": 1.0
   },
-  "coordinate_note": "STL files are print-oriented with z=0 at the bed; both suns are gear-side-down and support-free, stepped pinions have shoulder overhangs documented in the README, and assembly z values are carrier-local metadata",
+  "coordinate_note": "STL files are print-oriented with z=0 at the bed; both suns are gear-side-down and support-free, stepped pinions use support-free tapered transitions, and assembly z values are carrier-local metadata",
   "kinematics": {
     "fixed_carrier_ratio_left_to_right": -1.0,
     "identity": "omega_carrier = 0.5 * (omega_left + omega_right)",
@@ -171,13 +174,13 @@
       "bounds": {
         "max_x_mm": 50.0,
         "max_y_mm": 50.0,
-        "max_z_mm": 23.8,
+        "max_z_mm": 32.4,
         "min_x_mm": -50.0,
         "min_y_mm": -50.0,
         "min_z_mm": 0.0,
         "span_x_mm": 100.0,
         "span_y_mm": 100.0,
-        "span_z_mm": 23.8
+        "span_z_mm": 32.4
       },
       "bytes": 288484,
       "edge_count": 8652,
@@ -225,7 +228,7 @@
           ]
         ],
         "post_radius_mm": 3.0,
-        "post_top_z_mm": 23.8,
+        "post_top_z_mm": 32.4,
         "solid_note": "single exact heightfield manifold; no embedded overlapping post or collar shells"
       },
       "print_orientation": {
@@ -235,8 +238,8 @@
         "overlapping_flat_area_mm2": 0.0,
         "steepest_overhang_deg": 0.0
       },
-      "sha256": "8606ad548027a3ff3b4914e0e4bbfc32908e762b156ae7e5ec5e13782b09578c",
-      "signed_volume_mm3": 30004.3915709166,
+      "sha256": "2d1ab56f7d551aa67d27aed9ffd5ae43299b6fd81c024a924ae43d71f0cfd70e",
+      "signed_volume_mm3": 30975.4669835896,
       "triangles": 5768
     },
     "cradle": {
@@ -331,16 +334,16 @@
       "bounds": {
         "max_x_mm": 18.0,
         "max_y_mm": 18.0,
-        "max_z_mm": 18.4,
+        "max_z_mm": 27.0,
         "min_x_mm": -18.0,
         "min_y_mm": -18.0,
         "min_z_mm": 0.0,
         "span_x_mm": 36.0,
         "span_y_mm": 36.0,
-        "span_z_mm": 18.4
+        "span_z_mm": 27.0
       },
-      "bytes": 288084,
-      "edge_count": 8640,
+      "bytes": 259284,
+      "edge_count": 7776,
       "file": "stl/planet_pinion_pair1_lower_16t.stl",
       "metadata": {
         "active_lower_tier": true,
@@ -365,34 +368,37 @@
         "kind": "lower",
         "neck_radius_mm": 13.0,
         "pair": 1,
-        "print_height_mm": 18.4,
-        "section_count": 4
+        "print_height_mm": 27.0,
+        "section_count": 4,
+        "support_free_taper_mm": 5.5,
+        "taper_max_radial_run_mm": 5.0,
+        "taper_steepest_deg": 42.2736890061
       },
       "print_orientation": {
         "bed_contact_area_mm2": 711.9389995251,
         "overhang_beyond_45_deg_is_flat_shoulders_only": true,
-        "overhang_beyond_45_deg_mm2": 217.4482538548,
+        "overhang_beyond_45_deg_mm2": 0.0,
         "overlapping_flat_area_mm2": 0.0,
-        "steepest_overhang_deg": 90.0
+        "steepest_overhang_deg": 42.2731265314
       },
-      "sha256": "826bb477e37e15bb15dabbc75af85928957b7c15fb474a33a8d5917f542d7f9f",
-      "signed_volume_mm3": 11273.1125514049,
-      "triangles": 5760
+      "sha256": "f8c1d22a2fec7abde9798b0f12f870f57d1f76b70f6444f4ba03130ef11a03fc",
+      "signed_volume_mm3": 16098.0626567555,
+      "triangles": 5184
     },
     "planet_pair1_upper": {
       "bounds": {
         "max_x_mm": 18.0,
         "max_y_mm": 18.0,
-        "max_z_mm": 18.4,
+        "max_z_mm": 27.0,
         "min_x_mm": -18.0,
         "min_y_mm": -18.0,
         "min_z_mm": 0.0,
         "span_x_mm": 36.0,
         "span_y_mm": 36.0,
-        "span_z_mm": 18.4
+        "span_z_mm": 27.0
       },
-      "bytes": 288084,
-      "edge_count": 8640,
+      "bytes": 259284,
+      "edge_count": 7776,
       "file": "stl/planet_pinion_pair1_upper_16t.stl",
       "metadata": {
         "active_lower_tier": false,
@@ -417,34 +423,37 @@
         "kind": "upper",
         "neck_radius_mm": 13.0,
         "pair": 1,
-        "print_height_mm": 18.4,
-        "section_count": 4
+        "print_height_mm": 27.0,
+        "section_count": 5,
+        "support_free_taper_mm": 5.5,
+        "taper_max_radial_run_mm": 5.0,
+        "taper_steepest_deg": 42.2736890061
       },
       "print_orientation": {
-        "bed_contact_area_mm2": 494.490765073,
+        "bed_contact_area_mm2": 494.4907644684,
         "overhang_beyond_45_deg_is_flat_shoulders_only": true,
-        "overhang_beyond_45_deg_mm2": 434.8964933596,
+        "overhang_beyond_45_deg_mm2": 0.0,
         "overlapping_flat_area_mm2": 0.0,
-        "steepest_overhang_deg": 90.0
+        "steepest_overhang_deg": 42.273127143
       },
-      "sha256": "4b0fe51ce5821d404b0038e382e5912014cefd11b8767f9e5b83531bb963e0fb",
-      "signed_volume_mm3": 11273.112551405,
-      "triangles": 5760
+      "sha256": "64904faf349f6fe755afceeaced7b0a32b0722aed7fe1e772b4dd134e09b483b",
+      "signed_volume_mm3": 16670.3922082502,
+      "triangles": 5184
     },
     "planet_pair2_lower": {
       "bounds": {
         "max_x_mm": 18.0,
         "max_y_mm": 18.0,
-        "max_z_mm": 18.4,
+        "max_z_mm": 27.0,
         "min_x_mm": -18.0,
         "min_y_mm": -18.0,
         "min_z_mm": 0.0,
         "span_x_mm": 36.0,
         "span_y_mm": 36.0,
-        "span_z_mm": 18.4
+        "span_z_mm": 27.0
       },
-      "bytes": 288084,
-      "edge_count": 8640,
+      "bytes": 259284,
+      "edge_count": 7776,
       "file": "stl/planet_pinion_pair2_lower_16t.stl",
       "metadata": {
         "active_lower_tier": true,
@@ -470,34 +479,37 @@
         "mirrored_copy_of": "planet_pair1_lower",
         "neck_radius_mm": 13.0,
         "pair": 2,
-        "print_height_mm": 18.4,
-        "section_count": 4
+        "print_height_mm": 27.0,
+        "section_count": 4,
+        "support_free_taper_mm": 5.5,
+        "taper_max_radial_run_mm": 5.0,
+        "taper_steepest_deg": 42.2736890061
       },
       "print_orientation": {
         "bed_contact_area_mm2": 711.9389995251,
         "overhang_beyond_45_deg_is_flat_shoulders_only": true,
-        "overhang_beyond_45_deg_mm2": 217.4482538548,
+        "overhang_beyond_45_deg_mm2": 0.0,
         "overlapping_flat_area_mm2": 0.0,
-        "steepest_overhang_deg": 90.0
+        "steepest_overhang_deg": 42.2731265314
       },
-      "sha256": "453b5e9f61cacfffbe90ca473ac48688faa79287f9c007def7eacaad70a8209b",
-      "signed_volume_mm3": 11273.1125514049,
-      "triangles": 5760
+      "sha256": "387e95c0ed835dab47a2e36a3eb9815a648cd19c62f3a24f8894168bc072fc87",
+      "signed_volume_mm3": 16098.0626567555,
+      "triangles": 5184
     },
     "planet_pair2_upper": {
       "bounds": {
         "max_x_mm": 18.0,
         "max_y_mm": 18.0,
-        "max_z_mm": 18.4,
+        "max_z_mm": 27.0,
         "min_x_mm": -18.0,
         "min_y_mm": -18.0,
         "min_z_mm": 0.0,
         "span_x_mm": 36.0,
         "span_y_mm": 36.0,
-        "span_z_mm": 18.4
+        "span_z_mm": 27.0
       },
-      "bytes": 288084,
-      "edge_count": 8640,
+      "bytes": 259284,
+      "edge_count": 7776,
       "file": "stl/planet_pinion_pair2_upper_16t.stl",
       "metadata": {
         "active_lower_tier": false,
@@ -523,38 +535,41 @@
         "mirrored_copy_of": "planet_pair1_upper",
         "neck_radius_mm": 13.0,
         "pair": 2,
-        "print_height_mm": 18.4,
-        "section_count": 4
+        "print_height_mm": 27.0,
+        "section_count": 5,
+        "support_free_taper_mm": 5.5,
+        "taper_max_radial_run_mm": 5.0,
+        "taper_steepest_deg": 42.2736890061
       },
       "print_orientation": {
-        "bed_contact_area_mm2": 494.490765073,
+        "bed_contact_area_mm2": 494.4907644684,
         "overhang_beyond_45_deg_is_flat_shoulders_only": true,
-        "overhang_beyond_45_deg_mm2": 434.8964933596,
+        "overhang_beyond_45_deg_mm2": 0.0,
         "overlapping_flat_area_mm2": 0.0,
-        "steepest_overhang_deg": 90.0
+        "steepest_overhang_deg": 42.273127143
       },
-      "sha256": "106903deb0fa850ff57f8b5232221a908639168d99332bf9fd26dc8df1ff7c35",
-      "signed_volume_mm3": 11273.112551405,
-      "triangles": 5760
+      "sha256": "ace2934b21ff597c1dc5e59471b5397dbdd0812d9e59ef469379ba8e9fa6c021",
+      "signed_volume_mm3": 16670.3922082502,
+      "triangles": 5184
     },
     "right_sun": {
       "bounds": {
         "max_x_mm": 22.0,
         "max_y_mm": 22.0,
-        "max_z_mm": 23.4,
+        "max_z_mm": 32.0,
         "min_x_mm": -22.0,
         "min_y_mm": -22.0,
         "min_z_mm": 0.0,
         "span_x_mm": 44.0,
         "span_y_mm": 44.0,
-        "span_z_mm": 23.4
+        "span_z_mm": 32.0
       },
       "bytes": 216084,
       "edge_count": 6480,
       "file": "stl/right_output_sun_20t.stl",
       "metadata": {
-        "active_gear_z_bottom_mm": 17.4,
-        "active_gear_z_top_mm": 23.4,
+        "active_gear_z_bottom_mm": 26.0,
+        "active_gear_z_top_mm": 32.0,
         "assembly_z_bottom_mm": 0.0,
         "bed_contact_area_mm2": 1163.1636441669,
         "dimensions": {
@@ -571,7 +586,7 @@
         },
         "gear_thickness_mm": 6.0,
         "output_side": "right",
-        "print_height_mm": 23.4,
+        "print_height_mm": 32.0,
         "print_orientation": "gear-side-down with the broad gear annulus on the bed and the shaft or hub upward",
         "stem": "hollow upper output shaft",
         "stem_outer_radius_mm": 5.4,
@@ -587,8 +602,8 @@
         "overlapping_flat_area_mm2": 0.0,
         "steepest_overhang_deg": 0.0
       },
-      "sha256": "7aa77f3172f5941378ea196192a8a7a0236a3b28f8b91a96678434edf0d712ac",
-      "signed_volume_mm3": 8125.5629348482,
+      "sha256": "981782458a3c76aa495141615c15ad5b89c30f8f53c65586c064a0f808365f26",
+      "signed_volume_mm3": 8692.2639101122,
       "triangles": 4320
     }
   },

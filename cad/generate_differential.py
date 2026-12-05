@@ -51,10 +51,11 @@ CARRIER_PLATE_THICKNESS_MM = 4.0
 LOWER_SUN_BOTTOM_Z_MM = 5.0
 SUN_GEAR_THICKNESS_MM = 6.0
 LOWER_SUN_TOP_Z_MM = LOWER_SUN_BOTTOM_Z_MM + SUN_GEAR_THICKNESS_MM
-BRIDGE_BOTTOM_Z_MM = 12.2
+PINION_SUPPORT_FREE_TAPER_MM = 5.5
+BRIDGE_BOTTOM_Z_MM = LOWER_SUN_TOP_Z_MM + PINION_SUPPORT_FREE_TAPER_MM
 BRIDGE_GEAR_THICKNESS_MM = 4.0
 BRIDGE_TOP_Z_MM = BRIDGE_BOTTOM_Z_MM + BRIDGE_GEAR_THICKNESS_MM
-UPPER_SUN_BOTTOM_Z_MM = 17.4
+UPPER_SUN_BOTTOM_Z_MM = BRIDGE_TOP_Z_MM + PINION_SUPPORT_FREE_TAPER_MM
 UPPER_SUN_TOP_Z_MM = UPPER_SUN_BOTTOM_Z_MM + SUN_GEAR_THICKNESS_MM
 PINION_BOTTOM_Z_MM = LOWER_SUN_BOTTOM_Z_MM
 PINION_TOP_Z_MM = UPPER_SUN_TOP_Z_MM
@@ -174,6 +175,10 @@ def make_config(module_mm=DEFAULT_MODULE_MM,
         raise ValueError('carrier bore leaves insufficient structural wall')
     if 2.0 * max(CRADLE_BASE_RADIUS_MM, carrier_tip) > min(BED_LIMIT_X_MM, BED_LIMIT_Y_MM):
         raise ValueError('largest part does not fit the print bed')
+    taper_radial_run = planet_tip - neck_radius
+    if taper_radial_run > PINION_SUPPORT_FREE_TAPER_MM - 0.25:
+        raise ValueError('pinion support-free taper is too short for its maximum radial run')
+    taper_steepest_deg = math.degrees(math.atan2(taper_radial_run, PINION_SUPPORT_FREE_TAPER_MM))
 
     return {
         'module_mm': module_mm,
@@ -196,6 +201,9 @@ def make_config(module_mm=DEFAULT_MODULE_MM,
         'pair_half_angle_deg': math.degrees(pair_half_angle),
         'pair_center_distance_mm': pair_center_distance,
         'pinion_neck_radius_mm': neck_radius,
+        'pinion_support_free_taper_mm': PINION_SUPPORT_FREE_TAPER_MM,
+        'pinion_taper_max_radial_run_mm': taper_radial_run,
+        'pinion_taper_steepest_deg': taper_steepest_deg,
         'wrong_tier_radial_clearance_mm': wrong_tier_radial,
         'wrong_tier_neighbour_clearance_mm': same_pair_wrong_tier,
         'carrier_collar_radial_margin_mm': collar_margin,
@@ -770,6 +778,62 @@ def stepped_annular_mesh(sections, bore_radius_mm, angles):
     return triangles
 
 
+def same_loop_coordinates(first_loop, second_loop):
+    return len(first_loop) == len(second_loop) and all(first == second for first, second in zip(first_loop, second_loop))
+
+
+def add_transition_wall(triangles, bottom_loop, top_loop, z_bottom, z_top):
+    """Add a ruled outer wall between angularly aligned bottom and top loops."""
+    if len(bottom_loop) != len(top_loop):
+        raise ValueError('transition loops must have matching angular samples')
+    if not loops_share_angles(bottom_loop, top_loop):
+        raise ValueError('transition loops must be angularly aligned to remain support-free')
+    for index in range(len(bottom_loop)):
+        following = (index + 1) % len(bottom_loop)
+        bottom_i = point3(bottom_loop[index], z_bottom)
+        bottom_j = point3(bottom_loop[following], z_bottom)
+        top_i = point3(top_loop[index], z_top)
+        top_j = point3(top_loop[following], z_top)
+        add_triangle(triangles, bottom_i, bottom_j, top_j)
+        add_triangle(triangles, bottom_i, top_j, top_i)
+
+
+def profiled_annular_mesh(segments, bore_radius_mm, angles):
+    """Closed bore-through solid from bottom/top loop pairs at each z segment."""
+    if len(segments) < 2:
+        raise ValueError('profiled mesh requires at least two segments')
+    triangles = []
+    bore_loop = compensated_loop_radius_at_angles(bore_radius_mm, angles)
+    z_min = segments[0][0]
+    z_max = segments[-1][1]
+
+    add_annular_strip(triangles, bore_loop, segments[0][2], z_min, normal_up=False)
+    add_inner_wall(triangles, bore_loop, z_min, z_max)
+
+    for segment_index, (z_bottom, z_top, bottom_loop, top_loop) in enumerate(segments):
+        if z_top <= z_bottom:
+            raise ValueError('segment z ranges must be positive')
+        add_transition_wall(triangles, bottom_loop, top_loop, z_bottom, z_top)
+        if segment_index + 1 >= len(segments):
+            continue
+        next_bottom, _next_top, next_bottom_loop, _next_top_loop = segments[segment_index + 1]
+        if abs(next_bottom - z_top) > 1.0e-9:
+            raise ValueError('profiled segments must be contiguous')
+        if same_loop_coordinates(top_loop, next_bottom_loop):
+            continue
+        current_min, current_max = loop_min_max_radius(top_loop)
+        next_min, next_max = loop_min_max_radius(next_bottom_loop)
+        if current_min > next_max + EPS:
+            add_shoulder_strip(triangles, next_bottom_loop, top_loop, z_top, normal_up=True)
+        elif next_min > current_max + EPS:
+            add_shoulder_strip(triangles, top_loop, next_bottom_loop, z_top, normal_up=False)
+        else:
+            raise ValueError('abrupt profiled transitions must be radially nested')
+
+    add_annular_strip(triangles, bore_loop, segments[-1][3], z_max, normal_up=True)
+    return triangles
+
+
 def convex_prism_mesh(loop, z_bottom, z_top):
     """Closed vertical prism over a convex CCW planar loop."""
     if len(loop) < 3:
@@ -1076,6 +1140,7 @@ def pinion_sections(kind, config):
     base_gear, base_angles, dimensions = planet_outline(config)
     bridge_gear = rotate_loop(base_gear, bridge_offset)
     neck = loop_radius_at_angles(config['pinion_neck_radius_mm'], base_angles)
+    bridge_aligned_neck = rotate_loop(neck, bridge_offset)
 
     # Print coordinates put the assembly bottom of the pinion at z=0.
     lower_sun_end = SUN_GEAR_THICKNESS_MM
@@ -1086,24 +1151,25 @@ def pinion_sections(kind, config):
 
     if kind == 'lower':
         sections = [
-            (0.0, lower_sun_end, base_gear),
-            (lower_sun_end, bridge_start, neck),
-            (bridge_start, bridge_end, bridge_gear),
-            (bridge_end, total_height, neck),
+            (0.0, lower_sun_end, base_gear, base_gear),
+            (lower_sun_end, bridge_start, bridge_aligned_neck, bridge_gear),
+            (bridge_start, bridge_end, bridge_gear, bridge_gear),
+            (bridge_end, total_height, bridge_aligned_neck, bridge_aligned_neck),
         ]
     else:
         sections = [
-            (0.0, bridge_start, neck),
-            (bridge_start, bridge_end, bridge_gear),
-            (bridge_end, upper_sun_start, neck),
-            (upper_sun_start, total_height, base_gear),
+            (0.0, lower_sun_end, bridge_aligned_neck, bridge_aligned_neck),
+            (lower_sun_end, bridge_start, bridge_aligned_neck, bridge_gear),
+            (bridge_start, bridge_end, bridge_gear, bridge_gear),
+            (bridge_end, upper_sun_start, neck, base_gear),
+            (upper_sun_start, total_height, base_gear, base_gear),
         ]
     return sections, base_angles, dimensions, bridge_offset
 
 
 def build_pinion_mesh(kind, config):
     sections, angles, dimensions, bridge_offset = pinion_sections(kind, config)
-    triangles = stepped_annular_mesh(sections, PINION_BORE_RADIUS_MM, angles)
+    triangles = profiled_annular_mesh(sections, PINION_BORE_RADIUS_MM, angles)
     return triangles, {
         'dimensions': dimensions,
         'kind': kind,
@@ -1111,6 +1177,9 @@ def build_pinion_mesh(kind, config):
         'bridge_timing_offset_rad': bridge_offset,
         'bridge_timing_offset_deg': math.degrees(bridge_offset),
         'neck_radius_mm': config['pinion_neck_radius_mm'],
+        'support_free_taper_mm': config['pinion_support_free_taper_mm'],
+        'taper_max_radial_run_mm': config['pinion_taper_max_radial_run_mm'],
+        'taper_steepest_deg': config['pinion_taper_steepest_deg'],
         'bore_nominal_radius_mm': PINION_BORE_RADIUS_MM,
         'bore_nominal_diameter_mm': PINION_BORE_RADIUS_MM * 2.0,
         'active_lower_tier': kind == 'lower',
@@ -1700,7 +1769,7 @@ def generate(output_dir=ROOT, config=None, poses=360):
     manifest = {
         'schema': 'spurdifflab.dimensions.v1',
         'units': 'mm',
-        'coordinate_note': 'STL files are print-oriented with z=0 at the bed; both suns are gear-side-down and support-free, stepped pinions have shoulder overhangs documented in the README, and assembly z values are carrier-local metadata',
+        'coordinate_note': 'STL files are print-oriented with z=0 at the bed; both suns are gear-side-down and support-free, stepped pinions use support-free tapered transitions, and assembly z values are carrier-local metadata',
         'configuration': config,
         'kinematics': {
             'identity': 'omega_carrier = 0.5 * (omega_left + omega_right)',
@@ -1730,11 +1799,7 @@ def generate(output_dir=ROOT, config=None, poses=360):
         orientation = print_orientation_report(triangles)
         if orientation['bed_contact_area_mm2'] <= 0.0:
             raise AssertionError('%s has no bed-contact surface in print orientation' % key)
-        if key.startswith('planet_pair'):
-            # A gear raised on a narrower neck always has a flat underside.
-            if not orientation['overhang_beyond_45_deg_is_flat_shoulders_only']:
-                raise AssertionError('%s has an overhang that is not a flat shoulder' % key)
-        elif orientation['overhang_beyond_45_deg_mm2'] != 0.0:
+        if orientation['overhang_beyond_45_deg_mm2'] != 0.0:
             raise AssertionError('%s has %.12g mm^2 of overhang beyond 45 deg' % (
                 key, orientation['overhang_beyond_45_deg_mm2']))
         if orientation['overlapping_flat_area_mm2'] != 0.0:

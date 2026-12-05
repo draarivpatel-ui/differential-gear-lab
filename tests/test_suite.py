@@ -552,22 +552,13 @@ class BinaryStlTests(unittest.TestCase):
                     delta=1.0e-6 * areas['bed_contact_mm2'],
                 )
 
-    def test_overhang_beyond_45_degrees_is_limited_to_flat_pinion_shoulders(self):
+    def test_no_stl_has_overhang_beyond_45_degrees(self):
         for key, part in self.manifest['parts'].items():
             with self.subTest(part=key):
                 faces = steep_downward_faces(read_binary_stl(CAD / part['file']))
                 area = sum(face[0] for face in faces)
-                self.assertAlmostEqual(
-                    part['print_orientation']['overhang_beyond_45_deg_mm2'],
-                    area,
-                    delta=1.0e-6 * max(area, 1.0),
-                )
-                if key.startswith('planet_pair'):
-                    self.assertGreater(area, 0.0)
-                    for _face_area, tilt_deg in faces:
-                        self.assertGreater(tilt_deg, 89.9)
-                else:
-                    self.assertEqual(0.0, area)
+                self.assertEqual(0.0, area)
+                self.assertEqual(0.0, part['print_orientation']['overhang_beyond_45_deg_mm2'])
 
     def test_no_flat_surface_is_folded_back_on_itself(self):
         by_file = {part['file']: key for key, part in self.manifest['parts'].items()}
@@ -585,7 +576,7 @@ class BinaryStlTests(unittest.TestCase):
         for index, triangle in enumerate(mesh['triangles']):
             a, b, c = triangle['vertices']
             level_is_flat = a[2] == b[2] == c[2] and a[2] > 0.0
-            if level_is_flat and geometric_normal(triangle['vertices'])[2] < -0.999999:
+            if level_is_flat and geometric_normal(triangle['vertices'])[2] > 0.999999:
                 mesh['triangles'][index] = {
                     'normal': triangle['normal'], 'attribute': triangle['attribute'], 'vertices': [a, c, b],
                 }
@@ -594,32 +585,17 @@ class BinaryStlTests(unittest.TestCase):
         self.assertEqual(1, flipped)
         self.assertGreater(folded_flat_area(mesh), 0.0)
 
-    def test_pinion_overhang_is_the_flat_shoulder_area_with_no_wrong_way_faces(self):
-        """The manifest overhang equals the true flat underside, not a gross sum.
-
-        At one level the true downward area is max(down - up, 0): wrong-way
-        triangles cancel an equal share of the downward faces beside them. The
-        recorded figure sums downward triangles, so it equals the true area
-        only while no triangle is folded.
-        """
-        shoulder = 217.448253
-        expected = {'planet_pair1_lower': shoulder, 'planet_pair1_upper': 2.0 * shoulder}
-        for key, shoulder_area in expected.items():
-            mesh = read_binary_stl(CAD / self.manifest['parts'][key]['file'])
-            levels = {}
-            for triangle in mesh['triangles']:
-                a, b, c = triangle['vertices']
-                if not (a[2] == b[2] == c[2] and a[2] > 0.0):
-                    continue
-                nz = geometric_normal(triangle['vertices'])[2]
-                if abs(nz) < 0.999999:
-                    continue
-                level = levels.setdefault(a[2], [0.0, 0.0])
-                level[0 if nz < 0.0 else 1] += triangle_area(triangle['vertices'])
-            true_underside = sum(max(down - up, 0.0) for down, up in levels.values())
-            recorded = self.manifest['parts'][key]['print_orientation']['overhang_beyond_45_deg_mm2']
-            self.assertAlmostEqual(recorded, true_underside, delta=1.0e-6 * max(true_underside, 1.0), msg=key)
-            self.assertAlmostEqual(shoulder_area, true_underside, delta=1.0e-3, msg=key + ' flat shoulder count')
+    def test_pinion_tapers_are_support_free_and_shallow_enough(self):
+        for key in ('planet_pair1_lower', 'planet_pair1_upper'):
+            with self.subTest(part=key):
+                metadata = self.manifest['parts'][key]['metadata']
+                self.assertEqual(5.5, metadata['support_free_taper_mm'])
+                self.assertEqual(5.0, metadata['taper_max_radial_run_mm'])
+                self.assertLess(metadata['taper_steepest_deg'], 43.0)
+                mesh = read_binary_stl(CAD / self.manifest['parts'][key]['file'])
+                self.assertEqual([], steep_downward_faces(mesh))
+                orientation = self.manifest['parts'][key]['print_orientation']
+                self.assertLess(orientation['steepest_overhang_deg'], 43.0)
 
     def test_readme_states_the_measured_print_orientation(self):
         text = README.read_text(encoding='utf-8')
@@ -664,7 +640,8 @@ class StudioAndDocumentationTests(unittest.TestCase):
         self.assertNotIn('XMLHttpRequest', text)
         self.assertNotIn('cdn.', text.lower())
         self.assertNotRegex(text, r'<script[^>]+src=')
-        self.assertNotRegex(text, r'<link[^>]+href=')
+        self.assertIn('<link rel="canonical" href="https://aariv.xyz/differential-gear-lab/" />', text)
+        self.assertEqual(1, text.count('<link '))
         self.assertNotRegex(text, r'<img[^>]+src=')
 
     def test_index_has_balanced_script_and_canvas_markup(self):

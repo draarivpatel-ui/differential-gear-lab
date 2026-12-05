@@ -61,7 +61,7 @@ Default maximum footprints are below the 180 × 180 mm bed limit. The largest mo
 No physical print has been made, so this section is geometric preparation rather than slicer verification.
 
 - Both output sun STLs are exported gear-side-down. The broad gear annulus is the bed-contact surface and the hollow shaft or hub rises above it. In this shipped orientation neither sun has a downward-facing horizontal surface above z = 0, so the sun bodies are designed to print without support. The STL orientation is a print orientation, not the assembled pose; `dimensions.json` keeps the active gear z tiers as carrier-local assembly metadata.
-- The stepped planet pinions remain upright in their assembly-axis orientation. Their raised gear sections still have horizontal underside shoulders. For a first physical print, enable supports for those shoulders or deliberately validate a bridging-oriented slicer setup. That is untested starting guidance, not a measured print result.
+- The stepped planet pinions remain upright in their assembly-axis orientation. Each raised gear section is now carried by a continuous `5.5 mm` tapered transition rather than a horizontal underside shoulder. The maximum radial run from the `13.0 mm` neck to the `18.0 mm` tooth tip is `5.0 mm`, so the steepest ideal taper is about `42.3 deg`, inside the `45 deg` support-free limit. The wider z spacing is part of the CAD stack and is recorded in `dimensions.json`.
 
 Tilt is measured here from a vertical wall (`0 deg`) towards a flat ceiling
 (`90 deg`), so an area beyond `45 deg` is an overhang that a slicer would
@@ -70,22 +70,18 @@ the result under `print_orientation` in `cad/dimensions.json`:
 
 | File | Bed contact (mm2) | Downward area beyond 45 deg (mm2) |
 | --- | ---: | ---: |
-| `tabletop_display_cradle.stl` | 17668.3 | 0 |
-| `carrier_frame_ring_drive_48t.stl` | 6864.9 | 0 |
-| `right_output_sun_20t.stl` | 1163.2 | 0 |
-| `left_output_sun_20t.stl` | 1084.6 | 0 |
-| `planet_pinion_pair1_lower_16t.stl` and `planet_pinion_pair2_lower_16t.stl` | 711.9 | 217.4 |
-| `planet_pinion_pair1_upper_16t.stl` and `planet_pinion_pair2_upper_16t.stl` | 494.5 | 434.9 |
+| `tabletop_display_cradle.stl` | 17668.3 | 0.0 mm2 |
+| `carrier_frame_ring_drive_48t.stl` | 6864.9 | 0.0 mm2 |
+| `right_output_sun_20t.stl` | 1163.2 | 0.0 mm2 |
+| `left_output_sun_20t.stl` | 1084.6 | 0.0 mm2 |
+| `planet_pinion_pair1_lower_16t.stl` and `planet_pinion_pair2_lower_16t.stl` | 711.9 | 0.0 mm2 |
+| `planet_pinion_pair1_upper_16t.stl` and `planet_pinion_pair2_upper_16t.stl` | 494.5 | 0.0 mm2 |
 
-Every file except the pinions is free of overhang beyond `45 deg` as shipped.
-Each lower pinion has `217.4 mm2` and each upper pinion `434.9 mm2` of flat
-underside beneath a raised gear section: one shoulder under the bridge gear on
-every pinion, plus one under the active gear on the upper pinion, whose active
-gear sits at the top. These are the true face areas. The generator
-triangulates each shoulder so that no triangle folds back over its neighbour,
-and the suite checks that on the stored coordinates. Turning a pinion cannot
-remove the overhang, because its bridge gear is flanked by narrower neck
-sections, so one face of the bridge gear is always an unsupported shoulder.
+Every file is free of downward-facing area beyond `45 deg` as shipped. The
+pinion tapers are part of the load-bearing solids rather than separate support
+material. Upward-facing horizontal steps remain where a wide gear ends above
+the neck; those faces do not need support. The generator and the test suite
+measure the stored `float32` triangles directly.
 
 Each file is one closed shell. The generator and the test suite pair edges on
 the `float32` coordinates stored in the binary file, with no rounding or vertex
